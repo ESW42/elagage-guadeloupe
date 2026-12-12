@@ -36,7 +36,6 @@ function initHeader() {
       mm.hidden = !open;
       header.classList.toggle('menu-open', open);
       document.documentElement.style.overflow = open ? 'hidden' : '';
-      if (open) lenis?.stop(); else lenis?.start();
     };
     burger.addEventListener('click', () => set(mm.hidden));
     mm.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
@@ -53,7 +52,7 @@ function initDevisLinks() {
     if (!form) return;
     e.preventDefault();
     const y = form.getBoundingClientRect().top + scrollY - 90;
-    if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
     setTimeout(() => form.querySelector<HTMLElement>('.qf-step.is-active input, .qf-step.is-active select')?.focus({ preventScroll: true }), 900);
   });
 }
@@ -147,21 +146,10 @@ function initPalmLazy() {
 }
 
 /* ---------- Défilement doux + révélations (GSAP + Lenis), chargés après le premier rendu ---------- */
-let lenis: any = null;
-// Défilement doux démarré tout de suite (souris/trackpad uniquement) : s'il arrivait en retard,
-// il reprendrait la main au milieu d'un geste de scroll et ferait sauter la page.
-const lenisReady: Promise<any> = (!reduce.matches && matchMedia('(pointer: fine)').matches)
-  ? import('lenis').then(({ default: Lenis }) => {
-      lenis = new Lenis({ lerp: 0.12, autoRaf: true, anchors: { offset: -90 } });
-      return lenis;
-    }).catch(() => null)
-  : Promise.resolve(null);
 async function initMotion() {
   if (reduce.matches) return;
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
-  const l = await lenisReady;
-  if (l) l.on('scroll', ScrollTrigger.update);
   const vh = innerHeight;
   // Contenu visible par défaut ; on ne pose l'état de départ qu'au moment où l'animation démarre,
   // et jamais sur ce qui est déjà à l'écran au chargement.
@@ -171,7 +159,7 @@ async function initMotion() {
     ScrollTrigger.create({
       trigger: el, start: 'top bottom-=40', once: true,
       onEnter: () => {
-        if (type === 'image') gsap.fromTo(el, { clipPath: 'inset(12% 6% 12% 6% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath' });
+        if (type === 'image') gsap.fromTo(el, { y: 48, scale: 0.97 }, { y: 0, scale: 1, duration: 1.1, ease: 'expo.out', clearProps: 'transform' }); // transform seul : géré par le GPU, pas de repeinture
         else if (type === 'items') gsap.fromTo(el.children, { y: 36 }, { y: 0, duration: 0.9, ease: 'power3.out', stagger: { each: 0.07, amount: Math.min(0.5, el.children.length * 0.07) }, clearProps: 'transform' });
         else gsap.fromTo(el, { y: 40 }, { y: 0, duration: 1, ease: 'power3.out', clearProps: 'transform' });
       },

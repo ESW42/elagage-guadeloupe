@@ -142,12 +142,13 @@ export async function initPalm(root: HTMLElement): Promise<(() => void) | null> 
 
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: !coarse || devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch {
     return null;
   }
   if (!renderer.getContext()) return null;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 1.75));
+  // Plein écran : au-delà de 1,25 la différence ne se voit pas, mais le coût GPU double (écrans Retina / 4K)
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 1.25));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.debug.checkShaderErrors = false; // évite les lectures GPU synchrones (à-coups) en production
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

@@ -73,7 +73,7 @@ const families = ['Élagage & bûcheronnage', 'Paysagisme & entretien', 'Urgence
   .site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; color: var(--on-dark); transition: background-color var(--dur-3) var(--ease-micro), color var(--dur-3) var(--ease-micro), box-shadow var(--dur-3) var(--ease-micro); }
   .site-header.over-light:not(.is-scrolled) { color: var(--ink); }
   .site-header.over-light:not(.is-scrolled) :global(.logo) { color: var(--ink); }
-  .site-header.is-scrolled, .site-header.menu-open { background: rgba(15, 42, 30, 0.92); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 var(--line-dark); color: var(--on-dark); }
+  .site-header.is-scrolled, .site-header.menu-open { background: rgba(15, 42, 30, 0.97); box-shadow: 0 1px 0 var(--line-dark); color: var(--on-dark); }
   .bar { height: var(--header-h); display: flex; align-items: center; gap: 24px; }
   .home { text-decoration: none; margin-right: auto; border-radius: 8px; }
   .nav-list { list-style: none; display: flex; align-items: center; gap: 4px; }
@@ -98,7 +98,10 @@ const families = ['Élagage & bûcheronnage', 'Paysagisme & entretien', 'Urgence
   .burger :global(svg) { width: 22px; height: 22px; }
   .burger .i-close, .menu-open .burger .i-open { display: none; }
   .menu-open .burger .i-close { display: block; }
-  .mobile-menu { position: fixed; inset: var(--header-h) 0 0 0; background: var(--canopee); overflow-y: auto; overscroll-behavior: contain; }
+  /* Safari : un backdrop-filter sur l'en-tête enferme les enfants « fixed » dans sa hauteur (72 px).
+     Menu ouvert = fond plein sans flou, et hauteur explicite en dvh pour ne dépendre d'aucun parent. */
+  .site-header.menu-open { background: var(--canopee); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .mobile-menu { position: fixed; top: var(--header-h); left: 0; right: 0; height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); background: var(--canopee); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .mm-inner { padding-block: 24px 120px; display: grid; gap: 28px; }
   .mm-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--on-dark-soft); font-weight: 600; }
   .mm-services { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: -16px; }
