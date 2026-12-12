@@ -31,7 +31,7 @@ Ne jamais mettre le token dans le code : uniquement dans les variables Vercel.
 
 Tout est centralisé dans `src/data/site.ts` :
 
-- `brand.name` / `brand.legalName` : nom provisoire « Canopée ».
+- `brand.name` / `brand.legalName` : nom « Cime ».
 - `brand.email` : vide = masqué partout ; le renseigner l'affiche automatiquement.
 - `reviews` : **avis provisoires (fictifs)**. À remplacer par de vrais avis Google avant la mise en ligne publique
   (les faux avis sont interdits en France — article L121-4 du Code de la consommation).

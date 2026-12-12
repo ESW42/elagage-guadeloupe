@@ -6,7 +6,7 @@ export const GET: APIRoute = ({ site }) => {
   const u = (p: string) => new URL(p, site).href;
   const txt = `# ${brand.legalName}
 
-> Entreprise d'élagage, de bûcheronnage et de paysagisme en Guadeloupe (971). Intervient sur les 26 communes de Grande-Terre et Basse-Terre pour les particuliers et les professionnels. Devis gratuit, réponse en ${brand.responseTime}, urgences 7 j / 7.
+> Entreprise d'élagage, de bûcheronnage et de paysagisme en Guadeloupe (971). Intervient sur les 26 communes de Grande-Terre et Basse-Terre pour les particuliers et les professionnels. Devis gratuit, réponse en ${brand.responseTime}, urgences 7 j / 7.
 
 - Téléphone et WhatsApp : ${brand.phoneIntl}
 - Horaires : ${hours.lines.map((h) => `${h.days} ${h.time}`).join(' ; ')}

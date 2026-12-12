@@ -8,16 +8,16 @@ const gt = communes.filter((c) => c.island === 'Grande-Terre');
 const bt = communes.filter((c) => c.island === 'Basse-Terre');
 const radio = (name: string, opts: string[]) => opts.map((o, i) => ({ id: `${id}-${name}-${i}`, value: o }));
 ---
-<form class={`qf ${compact ? 'qf--compact' : ''}`} id={id} action="/api/devis" method="post" enctype="multipart/form-data" novalidate data-quote-form>
+<form class={`qf is-stepper ${compact ? 'qf--compact' : ''}`} id={id} action="/api/devis" method="post" enctype="multipart/form-data" novalidate data-quote-form>
   <div class="qf-head">
     <p class="qf-title">{title}</p>
     <p class="qf-sub"><Icon name="clock" /> Réponse en {brand.responseTime} · Sans engagement</p>
-    <div class="qf-progress js-only" aria-hidden="true"><span data-progress></span></div>
+    <div class="qf-progress js-only" aria-hidden="true"><span data-progress style="width:25%"></span></div>
     <p class="qf-stepinfo js-only" aria-live="polite" data-stepinfo>Étape 1 sur 4</p>
   </div>
 
   <div class="qf-steps">
-    <fieldset class="qf-step" data-step="1">
+    <fieldset class="qf-step is-active" data-step="1">
       <legend class="qf-legend">Quels travaux ?</legend>
       <p class="qf-hint">Plusieurs choix possibles.</p>
       <div class="qf-chips">
@@ -240,7 +240,10 @@ const radio = (name: string, opts: string[]) => opts.map((o, i) => ({ id: `${id}
   :global(.js) .qf.is-stepper .qf-nav .js-only { display: inline-flex; }
   :global(.js) .qf.is-stepper .qf-back[hidden], :global(.js) .qf.is-stepper .qf-next[hidden], :global(.js) .qf.is-stepper .qf-submit[hidden] { display: none; }
   :global(.js) .qf.is-stepper .qf-step { display: none; }
-  :global(.js) .qf.is-stepper .qf-step.is-active { display: block; margin-top: 0; animation: qfIn var(--dur-4) var(--ease-enter); }
+  /* État initial posé dès le HTML (pas de saut au chargement) : le bouton d'envoi n'apparaît qu'à la dernière étape */
+  :global(.js) .qf.is-stepper .qf-submit { display: none; }
+  :global(.js) .qf.is-stepper .qf-step.is-active { display: block; margin-top: 0; }
+  :global(.js) .qf.is-stepper .qf-step.is-active:not([data-step='1']) { animation: qfIn var(--dur-4) var(--ease-enter); }
   @keyframes qfIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (max-width: 420px) {
     .qf-grid { grid-template-columns: 1fr; }

@@ -36,8 +36,10 @@ const jsonld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 const near = c.near.map((s) => communeBySlug[s]).filter(Boolean);
+const longTitle = `Élagage ${c.name} (971) · Abattage, débroussaillage · ${brand.name}`;
+const pageTitle = longTitle.length <= 62 ? longTitle : `Élagage ${c.name} (971) · Devis gratuit · ${brand.name}`;
 ---
-<Base title={`Élagage ${c.name} (971) · Abattage, débroussaillage, entretien · Devis gratuit`} description={`Élagage d'arbres et de cocotiers, abattage, débroussaillage et entretien de terrain ${at} (${c.island}, Guadeloupe). Devis gratuit, réponse en moins de 4 h, urgences 7 j / 7.`} jsonld={jsonld}>
+<Base title={pageTitle} description={`Élagage, cocotiers, abattage, débroussaillage et entretien de terrain ${at} (${c.island}). Devis gratuit, réponse en moins de 4 h.`} jsonld={jsonld}>
   <PageHero title={`Élagage & entretien de terrain ${at}`} lead={c.blurb} image={image} imageAlt={`Intervention d'élagage et d'entretien de terrain ${at}, Guadeloupe`} crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Zones', href: '/zones' }, { name: c.name }]} chips={c.focus} />
 
   <section class="section detail">

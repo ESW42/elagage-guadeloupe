@@ -128,7 +128,13 @@ function groundTexture() {
   return t;
 }
 
-export function initPalm(root: HTMLElement): (() => void) | null {
+// Rend la main au navigateur entre deux blocs de construction : aucune tâche longue, le scroll reste fluide.
+const yieldToMain = () => new Promise<void>((r) => {
+  const sch = (globalThis as any).scheduler;
+  if (sch?.yield) sch.yield().then(r); else setTimeout(r, 0);
+});
+
+export async function initPalm(root: HTMLElement): Promise<(() => void) | null> {
   const stage = root.querySelector<HTMLElement>('[data-palm-stage]');
   if (!stage) return null;
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -143,11 +149,11 @@ export function initPalm(root: HTMLElement): (() => void) | null {
   if (!renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.debug.checkShaderErrors = false; // évite les lectures GPU synchrones (à-coups) en production
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   renderer.domElement.className = 'palm-canvas';
-  stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0f2a1e, 14, 34);
@@ -172,18 +178,19 @@ export function initPalm(root: HTMLElement): (() => void) | null {
     new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.18, 2.5, 0.05), new THREE.Vector3(0.55, 5.2, 0.12),
     new THREE.Vector3(0.75, 7.4, 0.15), new THREE.Vector3(0.62, 9.2, 0.1),
   ]);
-  const barkMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  const barkMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   scene.add(new THREE.Mesh(trunkGeometry(trunkCurve), barkMat));
   const crown = trunkCurve.getPointAt(1).clone();
+  await yieldToMain();
 
   // Bourgeon
-  const bud = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshStandardMaterial({ color: 0x6d6a3a, roughness: 0.9 }));
+  const bud = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshLambertMaterial({ color: 0x6d6a3a }));
   bud.position.copy(crown).add(new THREE.Vector3(0, 0.05, 0));
   bud.scale.set(1, 0.8, 1);
   scene.add(bud);
 
-  const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.75, metalness: 0 });
-  const dryMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 });
+  const leafMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const dryMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
   // Palmes vertes (vent léger)
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -199,6 +206,7 @@ export function initPalm(root: HTMLElement): (() => void) | null {
     pivot.add(new THREE.Mesh(g, leafMat));
     scene.add(pivot);
     livePivots.push({ pivot, phase: i * 1.7, pitch });
+    if (i % 3 === 2) await yieldToMain();
   }
 
   // Éléments à retirer : palmes sèches + noix
@@ -220,9 +228,10 @@ export function initPalm(root: HTMLElement): (() => void) | null {
       start: 0.38 + i * 0.05, dur: 0.12, groundY: 0.04 + i * 0.01, kind: 'frond',
       cut: mesh.position.clone(),
     });
+    if (i % 3 === 2) await yieldToMain();
   }
   const nutGeo = new THREE.SphereGeometry(0.17, 14, 10);
-  const nutMat = new THREE.MeshStandardMaterial({ color: 0x8a6a2e, roughness: 0.6 });
+  const nutMat = new THREE.MeshLambertMaterial({ color: 0x8a6a2e });
   const NUTS = 8;
   for (let i = 0; i < NUTS; i++) {
     const a = (i / NUTS) * Math.PI * 2;
@@ -237,6 +246,7 @@ export function initPalm(root: HTMLElement): (() => void) | null {
     });
   }
 
+  await yieldToMain();
   // Corde orange (sécurisation)
   const ropeCurve = new THREE.CatmullRomCurve3([
     crown.clone().add(new THREE.Vector3(0.05, 0.3, 0.32)),
@@ -244,7 +254,7 @@ export function initPalm(root: HTMLElement): (() => void) | null {
     new THREE.Vector3(0.9, 3.5, 0.75), new THREE.Vector3(1.3, 0.02, 0.9),
   ]);
   const ropeGeo = new THREE.TubeGeometry(ropeCurve, 80, 0.022, 6, false);
-  const rope = new THREE.Mesh(ropeGeo, new THREE.MeshStandardMaterial({ color: 0xff6b1a, emissive: 0xff5a00, emissiveIntensity: 0.35, roughness: 0.6 }));
+  const rope = new THREE.Mesh(ropeGeo, new THREE.MeshLambertMaterial({ color: 0xff6b1a, emissive: 0xff5a00, emissiveIntensity: 0.35 }));
   const ropeTotal = ropeGeo.index!.count;
   ropeGeo.setDrawRange(0, 0);
   scene.add(rope);
@@ -406,6 +416,33 @@ export function initPalm(root: HTMLElement): (() => void) | null {
     if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
   }, { rootMargin: '100px' });
   io.observe(root);
+  // Compilation des shaders hors du fil principal quand c'est possible (évite l'à-coup de la première image)
+  await yieldToMain();
+  // Un programme (shader) par tâche : on préchauffe chaque matériau dans une mini-scène qui a les mêmes
+  // lumières et le même brouillard, puis on rend la main. La vraie compilation devient un simple accès au cache.
+  {
+    const warm = new THREE.Scene();
+    warm.fog = scene.fog;
+    scene.children.filter((o) => (o as THREE.Light).isLight).forEach((l) => warm.add(l.clone()));
+    const seen = new Set<string>();
+    const meshes: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (!m) return;
+      const key = m.type + (m as any).vertexColors + m.side + m.transparent;
+      if (!seen.has(key)) { seen.add(key); meshes.push(o); }
+    });
+    for (const o of meshes) {
+      const proxy = (o as THREE.Mesh).clone(false);
+      warm.add(proxy);
+      try { await renderer.compileAsync(warm, camera); } catch { /* ignoré */ }
+      warm.remove(proxy);
+      await yieldToMain();
+    }
+  }
+  try { await renderer.compileAsync(scene, camera); } catch { /* compilation au premier rendu */ }
+  await yieldToMain();
+  stage.appendChild(renderer.domElement); // ajouté au DOM seulement une fois prêt
   // première image immédiate
   readScroll(); current = target; updateFallers(current); cameraAt(current); camera.position.copy(camPos); camera.lookAt(camTgt); renderer.render(scene, camera);
   root.classList.add('is-3d');

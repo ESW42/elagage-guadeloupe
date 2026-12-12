@@ -51,7 +51,7 @@ const chapters = [
 
   /* Version immersive (JS + mouvement autorisé) : section épinglée, la 3D occupe l'écran */
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .palm { height: 460vh; }
+    :global(.js) .palm { height: 420vh; }
     :global(.js) .palm-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
     :global(.js) .palm-stage { position: absolute; inset: 0; height: auto; }
     :global(.js) .palm-hint { display: block; }
@@ -72,6 +72,7 @@ const chapters = [
     :global(.js) .palm-progress span { display: block; width: 100%; height: 100%; background: var(--orange); transform-origin: top; transform: scaleY(0); }
   }
   @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+    :global(.js) .palm { height: 340vh; }
     :global(.js) .palm-glow { background: linear-gradient(0deg, rgba(15, 42, 30, .95) 0%, rgba(15, 42, 30, .6) 30%, rgba(15, 42, 30, 0) 55%), linear-gradient(180deg, rgba(15, 42, 30, .8) 0%, rgba(15, 42, 30, 0) 30%); }
     :global(.js) .palm-ui { padding-block: calc(var(--header-h) + 12px) 104px; }
     :global(.js) .palm-chapters { min-height: 200px; }

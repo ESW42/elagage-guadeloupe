@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Marquee from '../components/Marquee.astro';
+import CutLine from '../components/CutLine.astro';
 import PalmStory from '../components/PalmStory.astro';
 import ServicesGrid from '../components/ServicesGrid.astro';
 import Process from '../components/Process.astro';
@@ -23,12 +23,12 @@ const jsonld = [
 ];
 ---
 <Base
-  title={`Élagage & entretien de terrain en Guadeloupe · Devis gratuit · ${brand.name}`}
-  description="Élagage de cocotiers et d'arbres, abattage, bûcheronnage, débroussaillage, taille de haies et tonte partout en Guadeloupe. Devis gratuit, réponse en moins de 4 h, urgences 7 j / 7."
+  title={`${brand.name} · Élagage & entretien de terrain en Guadeloupe`}
+  description="Élagage de cocotiers et d'arbres, abattage, débroussaillage, taille de haies et tonte partout en Guadeloupe. Devis gratuit en moins de 4 h, urgences 7 j/7."
   jsonld={jsonld}
 >
   <Hero />
-  <Marquee />
+  <CutLine />
   <PalmStory />
   <ServicesGrid />
   <Process />

@@ -161,7 +161,7 @@ function setup(form: HTMLFormElement) {
       form.reset(); photos = []; renderThumbs();
     } catch (err) {
       formError.hidden = false;
-      formError.innerHTML = "L'envoi n'a pas fonctionné. Réessayez, ou appelez-nous directement au <a class=\"link\" href=\"tel:+590690527740\">0690 52 77 40</a>.";
+      formError.innerHTML = "L'envoi n'a pas fonctionné. Réessayez, ou appelez-nous directement au <a class=\"link\" href=\"tel:+590690527740\">0690 52 77 40</a>.";
     } finally {
       submit.disabled = false;
       submit.innerHTML = label;

@@ -1,30 +1,20 @@
 ---
 import { brand } from '../data/site';
-interface Props { class?: string; tone?: 'light' | 'dark' }
-const { class: cls = '', tone = 'light' } = Astro.props;
+interface Props { class?: string; tone?: 'light' | 'dark'; tag?: boolean }
+const { class: cls = '', tone = 'light', tag = true } = Astro.props;
 ---
 <span class={`logo logo--${tone} ${cls}`}>
-  <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
-    <!-- Couronne de cocotier stylisée + trait de coupe orange (signature) -->
-    <path d="M24 46V22" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M24 22c-3-8-10-11-19-9 6 1 11 4 13 9" fill="currentColor"/>
-    <path d="M24 22c3-8 10-11 19-9-6 1-11 4-13 9" fill="currentColor"/>
-    <path d="M24 21c-1-8 2-14 8-18-3 5-4 10-5 16" fill="currentColor"/>
-    <path d="M24 21c1-8-2-14-8-18 3 5 4 10 5 16" fill="currentColor" opacity=".75"/>
-    <path d="M23.5 23c-6 2-10 7-11 14 2-5 6-9 10.5-11" fill="currentColor" opacity=".55"/>
-    <path d="M7 40 41 8" stroke="#ff6b1a" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Mot-symbole « cime » dessiné d'après Apfel Grotezk Fett : le point du i devient une feuille orange (la pousse au sommet de l'arbre) -->
+  <svg class="logo-word" viewBox="-10 -800 2060 820" role="img" aria-label={brand.name}>
+    <path fill="currentColor" d="M276 12C394 12 488 -56 508 -172L372 -214C366 -158 325 -122 276 -122C216 -122 172 -175 172 -250C172 -325 214 -380 274 -380C320 -380 356 -348 368 -294L500 -332C488 -437 395 -512 276 -512C130 -512 26 -403 26 -248C26 -96 130 12 276 12Z M550 -500V0H690V-500Z M756 0H896V-276C896 -334 930 -376 978 -376C1022 -376 1054 -339 1054 -288V0H1192V-280C1192 -336 1225 -376 1270 -376C1313 -376 1344 -341 1344 -292V0H1484V-320C1484 -432 1414 -512 1316 -512C1254 -512 1196 -479 1169 -429C1144 -479 1089 -512 1028 -512C969 -512 915 -479 890 -430L864 -500H756Z M1778 12C1886 12 1974 -44 2002 -124L1866 -176C1854 -142 1820 -120 1778 -120C1723 -120 1681 -158 1670 -216H2012C2030 -364 1939 -512 1772 -512C1628 -512 1524 -402 1524 -250C1524 -97 1629 12 1778 12ZM1671 -296C1685 -348 1722 -382 1770 -382C1820 -382 1860 -346 1868 -296Z"/>
+    <path class="logo-leaf" fill="#ff6b1a" transform="translate(626 -660) rotate(-64)" d="M-100 0C-58 -54 58 -54 100 0C58 54 -58 54 -100 0Z"/>
   </svg>
-  <span class="logo-text">
-    <span class="logo-name">{brand.name.toLowerCase()}</span>
-    <span class="logo-tag">{brand.tagline}</span>
-  </span>
+  {tag && <span class="logo-tag">Élagage<br /> & paysage</span>}
 </span>
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .logo--light { color: var(--on-dark); }
   .logo--dark { color: var(--ink); }
-  .logo-mark { width: 38px; height: 38px; flex: none; }
-  .logo-text { display: flex; flex-direction: column; line-height: 1; }
-  .logo-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.03em; }
-  .logo-tag { font-size: .6875rem; font-weight: 550; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-top: 4px; }
+  .logo-word { height: 30px; width: auto; flex: none; overflow: visible; }
+  .logo-tag { padding-left: 12px; border-left: 1px solid currentColor; border-left-color: color-mix(in srgb, currentColor 30%, transparent); font-size: .6875rem; line-height: 1.25; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .78; }
 </style>

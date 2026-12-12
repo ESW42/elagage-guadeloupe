@@ -1,0 +1,17 @@
+---
+/* Séparateur signature : un filet fin et un trait orange, comme une ligne de coupe. */
+interface Props { tone?: 'dark' | 'light' }
+const { tone = 'dark' } = Astro.props;
+---
+<div class={`cutline cutline--${tone}`} aria-hidden="true">
+  <div class="container cutline-in"><span class="cut"></span><span class="rule"></span></div>
+</div>
+
+<style>
+  .cutline { background: var(--canopee); }
+  .cutline--light { background: var(--sable); }
+  .cutline-in { display: flex; align-items: center; gap: 0; height: 3px; }
+  .cut { width: clamp(56px, 8vw, 120px); height: 3px; border-radius: 3px 0 0 3px; background: var(--orange); clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+  .rule { flex: 1; height: 1px; background: var(--line-dark); }
+  .cutline--light .rule { background: var(--line-light); }
+</style>

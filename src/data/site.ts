@@ -4,17 +4,17 @@
  * données structurées et pied de page suivent automatiquement.
  */
 export const brand = {
-  name: 'Canopée',
-  legalName: 'Canopée Élagage & Paysage',
+  name: 'Cime',
+  legalName: 'Cime Élagage & Paysage',
   tagline: 'Élagage & paysage · Guadeloupe',
   phone: '+590690527740',
-  phoneDisplay: '0690 52 77 40',
+  phoneDisplay: '0690 52 77 40',
   phoneIntl: '+590 690 52 77 40',
   whatsapp: 'https://wa.me/590690527740?text=' + encodeURIComponent('Bonjour, je souhaite un devis pour des travaux d\'élagage / entretien de terrain.'),
   /** À compléter dès que l'adresse existe (laisser vide masque l'e-mail partout). */
   email: '',
   region: 'Guadeloupe',
-  responseTime: 'moins de 4 h',
+  responseTime: 'moins de 4 h',
 };
 
 export const hours = {
@@ -22,7 +22,7 @@ export const hours = {
   lines: [
     { days: 'Lundi – vendredi', time: '6 h 30 – 17 h 30' },
     { days: 'Samedi', time: '7 h – 12 h' },
-    { days: 'Urgences', time: '7 j / 7' },
+    { days: 'Urgences', time: '7 j / 7' },
   ],
   /** Données structurées schema.org */
   spec: [
@@ -88,12 +88,12 @@ export const reviews = [
 export const rating = { value: '4,9', count: 'Avis clients' };
 
 export const faq = [
-  { q: 'Le devis est-il vraiment gratuit ?', a: "Oui. Le devis est gratuit et sans engagement. Envoyez votre demande (avec des photos si possible) : on vous répond en moins de 4 h pendant nos horaires d'ouverture, et on se déplace si une visite est nécessaire." },
+  { q: 'Le devis est-il vraiment gratuit ?', a: "Oui. Le devis est gratuit et sans engagement. Envoyez votre demande (avec des photos si possible) : on vous répond en moins de 4 h pendant nos horaires d'ouverture, et on se déplace si une visite est nécessaire." },
   { q: 'Intervenez-vous partout en Guadeloupe ?', a: "Oui, sur toute la Guadeloupe continentale : les 10 communes de Grande-Terre et les 16 communes de Basse-Terre, des Abymes à Vieux-Fort, de Saint-François à Deshaies. Nous n'intervenons pas sur les îles du sud (Marie-Galante, Les Saintes, La Désirade)." },
   { q: 'Quand faut-il élaguer un cocotier ?', a: "Une à deux fois par an selon l'arbre. L'idéal est de le faire avant la saison cyclonique (de juin à novembre) : on retire les palmes sèches, les noix et les régimes qui pourraient tomber ou être projetés par le vent." },
   { q: 'Faut-il une autorisation pour abattre un arbre ?', a: "Sur un terrain privé, en général non. Mais certains arbres sont protégés (espace boisé classé au PLU, site classé, cœur du Parc national) et une déclaration en mairie peut être nécessaire. Près d'une ligne électrique, l'intervention se coordonne avec le gestionnaire du réseau. On vous conseille au moment du devis." },
   { q: 'Que deviennent les branches et les déchets verts ?', a: "On s'en occupe : broyage sur place (le broyat peut servir de paillage pour votre jardin) ou évacuation vers une filière de déchets verts. Le chantier est rendu propre." },
-  { q: 'Intervenez-vous en urgence ?', a: "Oui, 7 jours sur 7 pour les situations dangereuses : arbre tombé, branche menaçant une toiture, accès bloqué après un coup de vent ou un cyclone. Appelez directement le 0690 52 77 40." },
+  { q: 'Intervenez-vous en urgence ?', a: "Oui, 7 jours sur 7 pour les situations dangereuses : arbre tombé, branche menaçant une toiture, accès bloqué après un coup de vent ou un cyclone. Appelez directement le 0690 52 77 40." },
   { q: 'Travaillez-vous pour les professionnels ?', a: "Oui : syndics et copropriétés, hôtels et résidences de tourisme, entreprises, commerces et collectivités. On propose des contrats d'entretien avec des passages planifiés et un interlocuteur unique." },
   { q: 'Combien coûte un élagage ?', a: "Le prix dépend de la hauteur et de l'essence de l'arbre, de l'accès, du volume de déchets et du matériel nécessaire (cordes, nacelle). Avec quelques photos, on peut souvent chiffrer à distance, rapidement et gratuitement." },
 ];

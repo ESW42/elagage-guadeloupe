@@ -14,7 +14,9 @@ function initHeader() {
   const menu = header.querySelector<HTMLElement>('[data-menu]');
   if (btn && menu) {
     const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
-    btn.addEventListener('click', () => set(menu.hidden));
+    // Souris : le survol ouvre déjà le menu, le clic ne doit pas le refermer aussitôt. Clavier (detail 0) : bascule.
+    const hoverable = matchMedia('(hover: hover)').matches;
+    btn.addEventListener('click', (e) => set(hoverable && e.detail > 0 ? true : menu.hidden));
     const li = btn.closest('li')!;
     let tm = 0;
     if (matchMedia('(hover: hover)').matches) {
@@ -98,18 +100,6 @@ function initBeforeAfter() {
   });
 }
 
-/* ---------- Marquee : pause accessible ---------- */
-function initMarquee() {
-  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((m) => {
-    const btn = m.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
-    btn?.addEventListener('click', () => {
-      const paused = m.classList.toggle('is-paused');
-      btn.setAttribute('aria-pressed', String(paused));
-      btn.setAttribute('aria-label', paused ? 'Relancer le défilement' : 'Mettre en pause le défilement');
-    });
-  });
-}
-
 /* ---------- 3D : chargée seulement à l'approche de la section ---------- */
 function initPalmLazy() {
   const root = document.querySelector<HTMLElement>('[data-palm]');
@@ -140,9 +130,9 @@ function initPalmLazy() {
       io.disconnect();
       try {
         const { initPalm } = await import('./palm');
-        initPalm(root);
+        await initPalm(root);
       } catch (err) { console.warn('3D indisponible', err); }
-    }, { rootMargin: '600px 0px' });
+    }, { rootMargin: '150% 0px' });
     io.observe(root);
   };
   const idle = (fn: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
@@ -158,19 +148,20 @@ function initPalmLazy() {
 
 /* ---------- Défilement doux + révélations (GSAP + Lenis), chargés après le premier rendu ---------- */
 let lenis: any = null;
+// Défilement doux démarré tout de suite (souris/trackpad uniquement) : s'il arrivait en retard,
+// il reprendrait la main au milieu d'un geste de scroll et ferait sauter la page.
+const lenisReady: Promise<any> = (!reduce.matches && matchMedia('(pointer: fine)').matches)
+  ? import('lenis').then(({ default: Lenis }) => {
+      lenis = new Lenis({ lerp: 0.12, autoRaf: true, anchors: { offset: -90 } });
+      return lenis;
+    }).catch(() => null)
+  : Promise.resolve(null);
 async function initMotion() {
   if (reduce.matches) return;
-  const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
-    import('lenis'), import('gsap'), import('gsap/ScrollTrigger'),
-  ]);
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
-  const finePointer = matchMedia('(pointer: fine)').matches;
-  if (finePointer) {
-    lenis = new Lenis({ lerp: 0.1, anchors: { offset: -90 }, stopInertiaOnNavigate: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
+  const l = await lenisReady;
+  if (l) l.on('scroll', ScrollTrigger.update);
   const vh = innerHeight;
   // Contenu visible par défaut ; on ne pose l'état de départ qu'au moment où l'animation démarre,
   // et jamais sur ce qui est déjà à l'écran au chargement.
@@ -198,7 +189,6 @@ initDevisLinks();
 initForms();
 initMobileBar();
 initBeforeAfter();
-initMarquee();
 initPalmLazy();
 // GSAP + Lenis : après le chargement complet, pendant un temps mort (le contenu est déjà visible sans eux)
 const startMotion = () => {
