@@ -1,0 +1,43 @@
+---
+import ArtPicture from './ArtPicture.astro';
+import { communes } from '../data/site';
+import aerial from '../assets/photos/ambiance-guadeloupe-vue-aerienne.jpg';
+const gt = communes.filter((c) => c.island === 'Grande-Terre');
+const bt = communes.filter((c) => c.island === 'Basse-Terre');
+interface Props { heading?: 'h1' | 'h2' }
+const { heading = 'h2' } = Astro.props;
+const H = heading;
+---
+<section class="section zones dark" id="zones" aria-labelledby="zones-title">
+  <div class="container">
+    <div class="head">
+      <H id="zones-title" class="h2">Toute la Guadeloupe,<br /><span class="tone-soft">des Abymes à <span style="white-space:nowrap">Vieux-Fort.</span></span></H>
+      <p class="lead muted measure">On se déplace sur les 26 communes de Grande-Terre et de Basse-Terre, pour les particuliers comme pour les professionnels. Choisissez votre commune.</p>
+    </div>
+    <div class="aerial" data-reveal="image"><ArtPicture src={aerial} alt="Vue aérienne de la Guadeloupe : mornes de Basse-Terre, littoral et villages" sizes="(max-width: 1400px) 92vw, 1300px" /></div>
+    <div class="lists">
+      <div>
+        <h3 class="isl">Grande-Terre <span>{gt.length} communes</span></h3>
+        <ul>{gt.map((c) => <li><a href={`/zones/${c.slug}`}>{c.name}</a></li>)}</ul>
+      </div>
+      <div>
+        <h3 class="isl">Basse-Terre <span>{bt.length} communes</span></h3>
+        <ul>{bt.map((c) => <li><a href={`/zones/${c.slug}`}>{c.name}</a></li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; }
+  .aerial { margin-top: clamp(40px, 5vw, 64px); border-radius: var(--radius); overflow: hidden; background: #14382a; }
+  .aerial :global(img) { width: 100%; height: auto; }
+  .lists { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; margin-top: 48px; }
+  .isl { font-size: 1.5rem; display: flex; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line-dark); }
+  .isl span { font-family: var(--font-body); font-weight: 500; font-size: .875rem; color: var(--on-dark-soft); letter-spacing: 0; }
+  .lists ul { list-style: none; columns: 2; column-gap: 24px; margin-top: 14px; }
+  .lists > div:last-child ul { columns: 3; }
+  .lists li { break-inside: avoid; }
+  .lists a { display: block; padding: 7px 0; text-decoration: none; color: var(--on-dark); opacity: .9; transition: color var(--dur-2) var(--ease-micro); }
+  .lists a:hover { color: var(--orange); opacity: 1; }
+  @media (max-width: 900px) { .head, .lists { grid-template-columns: 1fr; } .lists > div:last-child ul { columns: 2; } }
+</style>

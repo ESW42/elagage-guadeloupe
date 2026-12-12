@@ -1,0 +1,52 @@
+---
+import ArtPicture from './ArtPicture.astro';
+import { Image } from 'astro:assets';
+import group from '../assets/photos/equipe-groupe-studio.jpg';
+import chef from '../assets/photos/equipe-portrait-chef-elagueur.jpg';
+import grimpeur from '../assets/photos/equipe-portrait-grimpeur-elagueur.jpg';
+import paysagiste from '../assets/photos/equipe-portrait-paysagiste.jpg';
+interface Props { full?: boolean }
+const { full = false } = Astro.props;
+const people = [
+  { img: chef, role: 'Chef d\'équipe', sub: 'Élagueur-grimpeur', alt: 'Portrait du chef d\'équipe élagueur en tenue de travail' },
+  { img: grimpeur, role: 'Grimpeur-élagueur', sub: 'Travail sur corde', alt: 'Portrait du grimpeur élagueur avec corde et harnais' },
+  { img: paysagiste, role: 'Paysagiste', sub: 'Entretien & haies', alt: 'Portrait de la paysagiste avec cisaille à haie' },
+];
+---
+<section class="section team dark" id="equipe" aria-labelledby="team-title">
+  <div class="container">
+    <div class="intro">
+      <h2 id="team-title" class="h2">Une équipe d'ici,<br /><span class="tone-soft">qui monte pour vous.</span></h2>
+      <div class="intro-text">
+        <p class="lead">On connaît les arbres de l'archipel, les pluies de l'hivernage et les vents de la saison cyclonique. On sait ce qu'un cocotier supporte et ce qu'un manguier pardonne.</p>
+        <p class="muted">Casques, harnais, pantalons anti-coupure, périmètre balisé : chaque chantier suit les mêmes règles de sécurité, du petit jardin au grand arbre au-dessus d'une toiture.</p>
+        {!full && <a class="btn btn--ghost-dark" href="/a-propos">L'équipe et le matériel</a>}
+      </div>
+    </div>
+    <div class="group" data-reveal="image">
+      <ArtPicture src={group} alt="L'équipe en tenue vert et orange, casques d'élagage, corde et tronçonneuse" sizes="(max-width: 1400px) 92vw, 1300px" />
+    </div>
+    <ul class="people" data-reveal="items">
+      {people.map((p) => (
+        <li class="person">
+          <div class="ph"><Image src={p.img} alt={p.alt} widths={[360, 560]} sizes="(max-width: 640px) 46vw, 30vw" /></div>
+          <p class="role">{p.role}</p>
+          <p class="sub">{p.sub}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px 72px; align-items: end; }
+  .intro-text { display: grid; gap: 18px; justify-items: start; }
+  .group { margin-top: clamp(40px, 6vw, 88px); border-radius: var(--radius); overflow: hidden; background: #14382a; }
+  .group :global(img) { width: 100%; height: auto; }
+  .people { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+  .ph { aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: #14382a; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .role { margin-top: 14px; font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; }
+  .sub { color: var(--on-dark-soft); font-size: .9375rem; }
+  @media (max-width: 900px) { .intro { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .people { grid-template-columns: 1fr 1fr; } .people li:last-child { grid-column: 1 / -1; } .people li:last-child .ph { aspect-ratio: 16 / 11; } .people li:last-child .ph :global(img) { object-position: 50% 25%; } }
+</style>

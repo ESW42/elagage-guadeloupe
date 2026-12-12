@@ -1,0 +1,80 @@
+---
+import ArtPicture from './ArtPicture.astro';
+import fallback from '../assets/photos/avant-apres-cocotier-apres.jpg';
+const chapters = [
+  { from: 0, to: 0.2, n: '01', t: 'Diagnostic', d: "On observe l'arbre avant de grimper : état du stipe, palmes sèches, régimes de noix, ce qu'il y a dessous (toiture, piscine, passage)." },
+  { from: 0.2, to: 0.36, n: '02', t: 'Sécurisation', d: "Le grimpeur s'encorde, la zone au sol est balisée. Rien ne tombe au hasard : chaque coupe est anticipée." },
+  { from: 0.36, to: 0.8, n: '03', t: 'Coupe', d: "Palmes sèches et noix sont retirées une à une, sans jamais toucher au cœur du cocotier. Les palmes vertes restent : ce sont elles qui le nourrissent." },
+  { from: 0.8, to: 1, n: '04', t: 'Un cocotier sain', d: "Le cocotier est allégé, plus résistant au vent, et ne menace plus personne. Au sol, tout est ramassé, broyé ou évacué." },
+];
+---
+<section class="palm dark" data-palm aria-labelledby="palm-title">
+  <div class="palm-sticky">
+    <div class="palm-stage" data-palm-stage>
+      <ArtPicture src={fallback} alt="Cocotier fraîchement élagué devant une case créole en Guadeloupe" sizes="(max-width: 760px) 100vw, 60vw" class="palm-fallback" />
+    </div>
+    <div class="palm-glow" aria-hidden="true"></div>
+    <div class="container palm-ui">
+      <div class="palm-head">
+        <h2 id="palm-title" class="h2">Un cocotier,<br /><span class="tone-soft">quatre temps.</span></h2>
+        <p class="palm-hint">Faites défiler&nbsp;: vous l'élaguez avec nous.</p>
+      </div>
+      <ol class="palm-chapters">
+        {chapters.map((c) => (
+          <li class="chapter" data-chapter data-from={c.from} data-to={c.to}>
+            <span class="num">{c.n}</span>
+            <h3 class="h3">{c.t}</h3>
+            <p>{c.d}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="palm-progress" aria-hidden="true"><span data-palm-progress></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .palm { position: relative; background: radial-gradient(120% 80% at 70% 100%, #2a4a2c 0%, rgba(15, 42, 30, 0) 60%), linear-gradient(180deg, var(--canopee) 0%, #12301f 60%, #183a26 100%); }
+  .palm-sticky { position: relative; display: grid; grid-template-columns: 1fr; }
+  .palm-stage { position: relative; width: 100%; height: clamp(320px, 56vw, 72vh); overflow: hidden; }
+  .palm-stage :global(.palm-fallback img) { width: 100%; height: 100%; object-fit: cover; }
+  .palm-stage :global(.palm-canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .palm-glow { display: none; }
+  .palm-ui { position: relative; padding-block: var(--section-y); }
+  .palm-head { max-width: 640px; }
+  .palm-hint { display: none; margin-top: 14px; color: var(--on-dark-soft); }
+  .palm-chapters { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; margin-top: 48px; }
+  .chapter .num { font-family: var(--font-display); font-weight: 500; color: var(--orange); font-size: .9375rem; letter-spacing: .02em; }
+  .chapter h3 { margin-top: 8px; }
+  .chapter p { margin-top: 10px; color: var(--on-dark-soft); max-width: 40ch; }
+  .palm-progress { display: none; }
+
+  /* Version immersive (JS + mouvement autorisé) : section épinglée, la 3D occupe l'écran */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .palm { height: 460vh; }
+    :global(.js) .palm-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    :global(.js) .palm-stage { position: absolute; inset: 0; height: auto; }
+    :global(.js) .palm-hint { display: block; }
+    :global(.js) .palm.is-3d .palm-fallback { opacity: 0; transition: opacity .6s; }
+    :global(.js) .palm.is-3d .palm-stage {
+      background:
+        radial-gradient(38% 46% at 66% 24%, rgba(255, 150, 70, .16), transparent 70%),
+        radial-gradient(70% 80% at 64% 40%, #24533a 0%, #173a28 48%, var(--canopee) 100%);
+    }
+    :global(.js) .palm-stage :global(.palm-fallback img) { filter: saturate(.85) brightness(.75); }
+    :global(.js) .palm-glow { display: block; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(15, 42, 30, .85) 0%, rgba(15, 42, 30, .35) 34%, rgba(15, 42, 30, 0) 55%), linear-gradient(0deg, rgba(15, 42, 30, .7) 0%, rgba(15, 42, 30, 0) 30%); }
+    :global(.js) .palm-ui { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding-block: calc(var(--header-h) + 32px) 48px; pointer-events: none; }
+    :global(.js) .palm-ui a, :global(.js) .palm-ui button { pointer-events: auto; }
+    :global(.js) .palm-chapters { position: relative; display: block; margin-top: 0; max-width: 420px; min-height: 240px; }
+    :global(.js) .chapter { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; transform: translateY(24px); transition: opacity var(--dur-4) var(--ease-enter), transform var(--dur-4) var(--ease-enter); }
+    :global(.js) .chapter.is-active { opacity: 1; transform: none; }
+    :global(.js) .palm-progress { display: block; position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; width: 2px; height: 34vh; background: var(--line-dark); border-radius: 2px; overflow: hidden; }
+    :global(.js) .palm-progress span { display: block; width: 100%; height: 100%; background: var(--orange); transform-origin: top; transform: scaleY(0); }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+    :global(.js) .palm-glow { background: linear-gradient(0deg, rgba(15, 42, 30, .95) 0%, rgba(15, 42, 30, .6) 30%, rgba(15, 42, 30, 0) 55%), linear-gradient(180deg, rgba(15, 42, 30, .8) 0%, rgba(15, 42, 30, 0) 30%); }
+    :global(.js) .palm-ui { padding-block: calc(var(--header-h) + 12px) 104px; }
+    :global(.js) .palm-chapters { min-height: 200px; }
+    :global(.js) .palm-head .h2 { font-size: 2.25rem; }
+  }
+</style>

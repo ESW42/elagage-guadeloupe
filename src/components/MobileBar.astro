@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { brand } from '../data/site';
+---
+<nav class="mobile-bar" aria-label="Contact rapide" data-mobile-bar>
+  <a href={`tel:${brand.phone}`} class="mb-item"><Icon name="phone" /><span>Appeler</span></a>
+  <a href={brand.whatsapp} class="mb-item wa" target="_blank" rel="noopener"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+  <a href="/devis" class="mb-item devis" data-devis-link><span>Devis gratuit</span><Icon name="arrow" /></a>
+</nav>
+<style>
+  .mobile-bar { display: none; }
+  @media (max-width: 760px) {
+    .mobile-bar {
+      position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90;
+      display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; padding: 6px;
+      background: rgba(15, 42, 30, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--line-dark);
+      transition: transform var(--dur-3) var(--ease-enter);
+    }
+    .mobile-bar.is-hidden { transform: translateY(140%); }
+  }
+  .mb-item { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 14px; text-decoration: none; color: var(--on-dark); font-weight: 600; font-size: .875rem; background: rgba(242, 237, 228, .08); }
+  .mb-item :global(svg) { width: 20px; height: 20px; }
+  .wa :global(svg) { color: #3ddc84; }
+  .devis { background: var(--orange); color: var(--canopee); }
+</style>

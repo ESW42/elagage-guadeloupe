@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Icon from '../../components/Icon.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { communes, communeBySlug, brand, type Commune } from '../../data/site';
+import { services } from '../../data/services';
+import gt from '../../assets/photos/service-debroussaillage-terrain.jpg';
+import btImg from '../../assets/photos/service-elagage-arbre-guadeloupe.jpg';
+import coast from '../../assets/photos/hero-elagage-cocotier-guadeloupe-desktop.jpg';
+
+export function getStaticPaths() {
+  return communes.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Commune };
+const site = Astro.site!;
+const url = new URL(`/zones/${c.slug}`, site).href;
+const coastal = ['le-gosier', 'sainte-anne', 'saint-francois', 'port-louis', 'deshaies', 'bouillante', 'les-abymes', 'pointe-a-pitre'];
+const image = coastal.includes(c.slug) ? coast : c.island === 'Grande-Terre' ? gt : btImg;
+const a = (n: string) => (/^(Les|Le|La)\s/.test(n) ? n.replace(/^Les /, 'aux ').replace(/^Le /, 'au ').replace(/^La /, 'à la ') : `à ${n}`);
+const at = a(c.name);
+const faqs = [
+  { q: `Intervenez-vous rapidement ${at} ?`, a: `Oui. ${c.name} fait partie de notre zone d'intervention habituelle en ${c.island}. On répond à votre demande en ${brand.responseTime} et on planifie l'intervention selon l'urgence.` },
+  { q: `Le devis est-il gratuit ${at} ?`, a: `Oui, le devis est gratuit et sans engagement, déplacement compris si une visite est nécessaire.` },
+  { q: `Quels travaux réalisez-vous ${at} ?`, a: `Élagage d'arbres et de cocotiers, abattage et démontage, bûcheronnage, débroussaillage, taille de haies, tonte et entretien de terrain, dessouchage et interventions d'urgence après un coup de vent.` },
+];
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: `Élagage et entretien de terrain ${at}`, serviceType: 'Élagage, abattage, débroussaillage, entretien de terrain', url, areaServed: { '@type': 'City', name: c.name, containedInPlace: { '@type': 'AdministrativeArea', name: 'Guadeloupe' } }, provider: { '@id': new URL('/#entreprise', site).href } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: site.href },
+    { '@type': 'ListItem', position: 2, name: 'Zones d\'intervention', item: new URL('/zones', site).href },
+    { '@type': 'ListItem', position: 3, name: c.name, item: url } ] },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+const near = c.near.map((s) => communeBySlug[s]).filter(Boolean);
+---
+<Base title={`Élagage ${c.name} (971) · Abattage, débroussaillage, entretien · Devis gratuit`} description={`Élagage d'arbres et de cocotiers, abattage, débroussaillage et entretien de terrain ${at} (${c.island}, Guadeloupe). Devis gratuit, réponse en moins de 4 h, urgences 7 j / 7.`} jsonld={jsonld}>
+  <PageHero title={`Élagage & entretien de terrain ${at}`} lead={c.blurb} image={image} imageAlt={`Intervention d'élagage et d'entretien de terrain ${at}, Guadeloupe`} crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Zones', href: '/zones' }, { name: c.name }]} chips={c.focus} />
+
+  <section class="section detail">
+    <div class="container grid">
+      <div class="content">
+        <h2 class="h3">Nos services {at}</h2>
+        <p class="p">Que vous soyez particulier ou professionnel {at}, une seule équipe s'occupe de vos arbres et de votre terrain&nbsp;: on grimpe, on coupe, on débroussaille, on tond, et on repart en laissant le chantier propre.</p>
+        <ul class="svc">
+          {services.map((s) => (
+            <li><a href={`/services/${s.slug}`}><span class="n">{s.name}</span><span class="d">{s.short}</span><Icon name="arrowUpRight" /></a></li>
+          ))}
+        </ul>
+        <div class="near">
+          <h3 class="bt">On intervient aussi près de {c.name}</h3>
+          <ul class="zl">{near.map((n) => <li><a href={`/zones/${n.slug}`}>Élagage {n.name}</a></li>)}<li><a href="/zones">Toutes les communes</a></li></ul>
+        </div>
+      </div>
+      <aside class="side"><div class="sticky"><QuoteForm id="devis" commune={c.slug} title={`Devis gratuit ${at}`} source={`zone:${c.slug}`} /></div></aside>
+    </div>
+  </section>
+  <Process />
+  <Faq items={faqs} title={`Élagage ${at} : vos questions`} />
+  <FinalCta title={`Un arbre à élaguer ${at} ?`} />
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 440px); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .p { margin-top: 16px; font-size: 1.0625rem; color: var(--ink-soft); max-width: 64ch; }
+  .svc { list-style: none; margin-top: 28px; border-top: 1px solid var(--line-light); }
+  .svc a { display: grid; grid-template-columns: 1fr 24px; grid-template-areas: 'n i' 'd i'; gap: 2px 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line-light); text-decoration: none; transition: color var(--dur-2) var(--ease-micro); }
+  .svc a:hover { color: var(--feuille); }
+  .svc .n { grid-area: n; font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; }
+  .svc .d { grid-area: d; color: var(--ink-soft); font-size: .9375rem; }
+  .svc :global(svg) { grid-area: i; width: 22px; height: 22px; color: var(--orange); }
+  .near { margin-top: 40px; }
+  .bt { font-size: 1.25rem; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .zl { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .zl a { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--sable-2); text-decoration: none; font-size: .875rem; font-weight: 550; transition: background-color var(--dur-2) var(--ease-micro), color var(--dur-2) var(--ease-micro); }
+  .zl a:hover { background: var(--canopee); color: var(--on-dark); }
+  .sticky { position: sticky; top: calc(var(--header-h) + 20px); }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .side { order: -1; } }
+</style>

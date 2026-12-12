@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import PalmStory from '../components/PalmStory.astro';
+import ServicesGrid from '../components/ServicesGrid.astro';
+import Process from '../components/Process.astro';
+import Realisations from '../components/Realisations.astro';
+import Team from '../components/Team.astro';
+import Gear from '../components/Gear.astro';
+import Audiences from '../components/Audiences.astro';
+import Emergency from '../components/Emergency.astro';
+import Reviews from '../components/Reviews.astro';
+import Zones from '../components/Zones.astro';
+import Faq from '../components/Faq.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { brand, faq } from '../data/site';
+
+const site = Astro.site!;
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: brand.legalName, url: site.href, inLanguage: 'fr-FR' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base
+  title={`Élagage & entretien de terrain en Guadeloupe · Devis gratuit · ${brand.name}`}
+  description="Élagage de cocotiers et d'arbres, abattage, bûcheronnage, débroussaillage, taille de haies et tonte partout en Guadeloupe. Devis gratuit, réponse en moins de 4 h, urgences 7 j / 7."
+  jsonld={jsonld}
+>
+  <Hero />
+  <Marquee />
+  <PalmStory />
+  <ServicesGrid />
+  <Process />
+  <Realisations />
+  <Team />
+  <Gear />
+  <Audiences />
+  <Emergency />
+  <Reviews />
+  <Zones />
+  <Faq items={faq} />
+  <FinalCta />
+</Base>

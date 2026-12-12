@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+interface Props { n?: number; label?: string }
+const { n = 5, label } = Astro.props;
+---
+<span class="stars" role="img" aria-label={label ?? `${n} étoiles sur 5`}>
+  {Array.from({ length: 5 }).map((_, i) => <Icon name="star" class={i < n ? '' : 'off'} />)}
+</span>
+<style>.stars :global(.off) { color: #d9d0bf; }</style>

@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import villa from '../assets/photos/ambiance-jardin-entretenu-villa.jpg';
+import pros from '../assets/photos/equipe-chantier-briefing.jpg';
+const cards = [
+  { img: villa, alt: 'Jardin tropical entretenu avec piscine et vue mer en Guadeloupe', t: 'Particuliers', d: 'Maison, villa, location saisonnière ou terrain à vendre.', list: ['Cocotiers et arbres au-dessus de la maison', 'Débroussaillage et tonte', 'Haies, massifs, jardin complet', 'Passages réguliers si vous êtes absent'], href: '/devis?service=' + encodeURIComponent('Élagage'), cta: 'Devis particulier' },
+  { img: pros, alt: 'Briefing sécurité de l\'équipe avant une intervention', t: 'Professionnels', d: 'Hôtels, résidences, syndics, entreprises, collectivités.', list: ['Contrats d\'entretien sur mesure', 'Interlocuteur unique, planning annuel', 'Interventions dès 6 h 30', 'Compte rendu après chaque passage'], href: '/services/entretien-espaces-verts-professionnels-guadeloupe', cta: 'Offre professionnels' },
+];
+---
+<section class="section aud" aria-labelledby="aud-title">
+  <div class="container">
+    <h2 id="aud-title" class="h2">Pour votre maison<br /><span class="muted">comme pour votre établissement.</span></h2>
+    <div class="grid" data-reveal="items">
+      {cards.map((c) => (
+        <article class="card">
+          <div class="ph"><Image src={c.img} alt={c.alt} widths={[600, 900, 1200]} sizes="(max-width: 860px) 92vw, 46vw" /></div>
+          <div class="body">
+            <h3 class="t">{c.t}</h3>
+            <p class="d muted">{c.d}</p>
+            <ul class="list">{c.list.map((l) => <li><Icon name="check" />{l}</li>)}</ul>
+            <a class="btn btn--dark" href={c.href}>{c.cta}<Icon name="arrow" class="btn-arrow" /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .aud { padding-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: clamp(40px, 5vw, 64px); }
+  .card { background: #fbf8f2; border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 1px var(--line-light); display: flex; flex-direction: column; }
+  .ph { aspect-ratio: 16 / 10; overflow: hidden; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .body { padding: clamp(22px, 2.5vw, 36px); display: grid; gap: 12px; justify-items: start; }
+  .t { font-size: var(--step-h3); }
+  .list { list-style: none; display: grid; gap: 8px; margin: 6px 0 12px; }
+  .list li { display: flex; gap: 10px; align-items: flex-start; }
+  .list :global(svg) { width: 20px; height: 20px; color: var(--feuille); flex: none; margin-top: 2px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+</style>

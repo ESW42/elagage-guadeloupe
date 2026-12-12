@@ -1,0 +1,42 @@
+---
+import BeforeAfter from './BeforeAfter.astro';
+import cocoAv from '../assets/photos/avant-apres-cocotier-avant.jpg';
+import cocoAp from '../assets/photos/avant-apres-cocotier-apres.jpg';
+import terAv from '../assets/photos/avant-apres-terrain-avant.jpg';
+import terAp from '../assets/photos/avant-apres-terrain-apres.jpg';
+import haieAv from '../assets/photos/avant-apres-haie-avant.jpg';
+import haieAp from '../assets/photos/avant-apres-haie-apres.jpg';
+import arbAv from '../assets/photos/avant-apres-arbre-maison-avant.jpg';
+import arbAp from '../assets/photos/avant-apres-arbre-maison-apres.jpg';
+interface Props { heading?: boolean }
+const { heading = true } = Astro.props;
+---
+<section class="section real" id="realisations" aria-labelledby="real-title">
+  <div class="container">
+    {heading && (
+      <div class="head">
+        <h2 id="real-title" class="h2">Avant, après.<br /><span class="muted">Glissez pour voir la différence.</span></h2>
+        <p class="lead muted measure">Des chantiers typiques de nos interventions en Guadeloupe : cocotiers nettoyés, terrains débroussaillés, haies remises au carré, arbres allégés loin des toitures.</p>
+      </div>
+    )}
+    <div class="grid">
+      <BeforeAfter class="a" before={cocoAv} after={cocoAp} title="Élagage d'un cocotier" place="palmes sèches et noix retirées" alt="cocotier nettoyé devant une case créole" sizes="(max-width: 900px) 92vw, 40vw" />
+      <BeforeAfter class="b" before={terAv} after={terAp} title="Débroussaillage de terrain" place="parcelle remise à plat" alt="terrain débroussaillé et tondu avec cocotiers conservés" sizes="(max-width: 900px) 92vw, 55vw" />
+      <BeforeAfter class="c" before={haieAv} after={haieAp} title="Taille de haie" place="ficus remis au carré" alt="haie de ficus taillée droite devant une villa" sizes="(max-width: 900px) 92vw, 27vw" />
+      <BeforeAfter class="d" before={arbAv} after={arbAp} title="Allègement d'un arbre à pain" place="branches dégagées de la toiture" alt="arbre à pain allégé à distance de la toiture" sizes="(max-width: 900px) 92vw, 27vw" />
+    </div>
+  </div>
+</section>
+<style>
+  .head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+  .grid { display: grid; grid-template-columns: 5fr 7fr; grid-template-areas: 'a b' 'a cd'; gap: 24px; }
+  .grid :global(.a) { grid-area: a; }
+  .grid :global(.b) { grid-area: b; }
+  .grid > :global(.c), .grid > :global(.d) { grid-area: auto; }
+  @media (min-width: 901px) {
+    .grid { grid-template-columns: 5fr 3.5fr 3.5fr; grid-template-areas: 'a b b' 'a c d'; }
+    .grid :global(.c) { grid-area: c; }
+    .grid :global(.d) { grid-area: d; }
+  }
+  @media (max-width: 900px) { .head { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; grid-template-areas: none; } .grid > :global(*) { grid-area: auto !important; } }
+</style>

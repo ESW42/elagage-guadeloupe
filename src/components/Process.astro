@@ -1,0 +1,34 @@
+---
+import { brand } from '../data/site';
+const steps = [
+  { t: 'Vous envoyez votre demande', d: 'Formulaire, appel ou WhatsApp. Ajoutez 2 ou 3 photos : c\'est souvent suffisant pour chiffrer.' },
+  { t: `Devis gratuit en ${brand.responseTime}`, d: 'Un devis clair et détaillé. Si besoin, on passe voir le chantier, sans frais.' },
+  { t: 'On intervient', d: 'À la date convenue, avec le bon matériel : cordes, nacelle, broyeur, rogneuse.' },
+  { t: 'Chantier rendu propre', d: 'Branches broyées ou évacuées, terrain ratissé. Vous n\'avez rien à faire.' },
+];
+---
+<section class="section process" aria-labelledby="process-title">
+  <div class="container">
+    <h2 id="process-title" class="h2">Simple, du devis<br /><span class="muted">au dernier coup de râteau.</span></h2>
+    <ol class="steps" data-reveal="items">
+      {steps.map((s, i) => (
+        <li class="step">
+          <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="t">{s.t}</h3>
+          <p class="d">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .process { padding-top: 0; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line-light); }
+  .step { padding: 28px 28px 0 0; border-right: 1px solid var(--line-light); margin-right: 28px; }
+  .step:last-child { border-right: 0; margin-right: 0; }
+  .n { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.5rem, 2rem + 2vw, 4rem); line-height: 1; color: #66796a; letter-spacing: -0.04em; }
+  .t { margin-top: 18px; font-size: 1.375rem; letter-spacing: -0.02em; }
+  .d { margin-top: 10px; color: var(--ink-soft); font-size: .9375rem; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 32px; } .step:nth-child(2) { border-right: 0; margin-right: 0; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } .step { border-right: 0; margin-right: 0; padding-right: 0; border-bottom: 1px solid var(--line-light); padding-bottom: 24px; } .step:last-child { border-bottom: 0; } }
+</style>

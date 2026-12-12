@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string }[]; title?: string; id?: string }
+const { items, title = 'Questions fréquentes', id = 'faq' } = Astro.props;
+---
+<section class="section faq" id={id} aria-labelledby={`${id}-title`}>
+  <div class="container grid">
+    <h2 id={`${id}-title`} class="h2">{title}</h2>
+    <div class="list">
+      {items.map((it, i) => (
+        <details class="item" open={i === 0}>
+          <summary><span>{it.q}</span><Icon name="plus" class="ic" /></summary>
+          <div class="a"><p>{it.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px 72px; align-items: start; }
+  .h2 { position: sticky; top: calc(var(--header-h) + 24px); }
+  .item { border-bottom: 1px solid var(--line-light); }
+  .item:first-child { border-top: 1px solid var(--line-light); }
+  summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; cursor: pointer; font-weight: 620; font-size: 1.125rem; line-height: 1.35; transition: color var(--dur-2) var(--ease-micro); }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--feuille); }
+  .ic { width: 22px; height: 22px; flex: none; transition: transform var(--dur-3) var(--ease-enter); color: var(--orange); }
+  details[open] .ic { transform: rotate(45deg); }
+  .a { padding: 0 0 22px; color: var(--ink-soft); max-width: 62ch; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .h2 { position: static; } }
+</style>

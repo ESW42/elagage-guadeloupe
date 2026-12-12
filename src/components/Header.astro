@@ -1,0 +1,119 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { brand } from '../data/site';
+import { services } from '../data/services';
+interface Props { tone?: 'over-dark' | 'over-light' }
+const { tone = 'over-dark' } = Astro.props;
+const families = ['Élagage & bûcheronnage', 'Paysagisme & entretien', 'Urgence'] as const;
+---
+<header class={`site-header ${tone}`} data-header>
+  <div class="container bar">
+    <a href="/" class="home"><Logo /><span class="sr-only"> – accueil</span></a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li class="has-menu">
+          <button class="nav-link" type="button" aria-expanded="false" aria-controls="menu-services" data-menu-btn>
+            Services <Icon name="chevron" class="chev" />
+          </button>
+          <div class="mega" id="menu-services" data-menu hidden>
+            <div class="mega-inner">
+              {families.map((f) => (
+                <div class="mega-col">
+                  <p class="mega-title">{f}</p>
+                  <ul>
+                    {services.filter((s) => s.family === f).map((s) => (
+                      <li><a href={`/services/${s.slug}`}>{s.name}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </li>
+        <li><a class="nav-link" href="/realisations">Réalisations</a></li>
+        <li><a class="nav-link" href="/zones">Zones d'intervention</a></li>
+        <li><a class="nav-link" href="/#avis">Avis</a></li>
+        <li><a class="nav-link" href="/a-propos">L'équipe</a></li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="call" href={`tel:${brand.phone}`} aria-label={`Appeler le ${brand.phoneDisplay}`}><Icon name="phone" /><span>{brand.phoneDisplay}</span></a>
+      <a class="btn btn--sm" href="/devis" data-devis-link>Devis gratuit</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu" data-burger>
+        <Icon name="menu" class="i-open" /><Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="menu-mobile" data-mobile-menu hidden>
+    <div class="container mm-inner">
+      <p class="mm-title">Services</p>
+      <ul class="mm-services">
+        {services.map((s) => <li><a href={`/services/${s.slug}`}>{s.name}</a></li>)}
+      </ul>
+      <ul class="mm-main">
+        <li><a href="/realisations">Réalisations</a></li>
+        <li><a href="/zones">Zones d'intervention</a></li>
+        <li><a href="/#avis">Avis clients</a></li>
+        <li><a href="/a-propos">L'équipe</a></li>
+        <li><a href="/devis">Demander un devis</a></li>
+      </ul>
+      <div class="mm-cta">
+        <a class="btn" href={`tel:${brand.phone}`}><Icon name="phone" />Appeler le {brand.phoneDisplay}</a>
+        <a class="btn btn--wa" href={brand.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header { position: fixed; inset: 0 0 auto 0; z-index: 100; color: var(--on-dark); transition: background-color var(--dur-3) var(--ease-micro), color var(--dur-3) var(--ease-micro), box-shadow var(--dur-3) var(--ease-micro); }
+  .site-header.over-light:not(.is-scrolled) { color: var(--ink); }
+  .site-header.over-light:not(.is-scrolled) :global(.logo) { color: var(--ink); }
+  .site-header.is-scrolled, .site-header.menu-open { background: rgba(15, 42, 30, 0.92); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 var(--line-dark); color: var(--on-dark); }
+  .bar { height: var(--header-h); display: flex; align-items: center; gap: 24px; }
+  .home { text-decoration: none; margin-right: auto; border-radius: 8px; }
+  .nav-list { list-style: none; display: flex; align-items: center; gap: 4px; }
+  .nav-link { display: inline-flex; align-items: center; gap: 4px; padding: 10px 14px; border-radius: 999px; background: none; border: 0; cursor: pointer; text-decoration: none; font-size: .9375rem; font-weight: 550; transition: background-color var(--dur-2) var(--ease-micro); }
+  .nav-link:hover, .nav-link[aria-expanded='true'] { background: rgba(242, 237, 228, .12); }
+  .over-light:not(.is-scrolled) .nav-link:hover { background: rgba(15, 42, 30, .07); }
+  .chev { width: 16px; height: 16px; transition: transform var(--dur-2) var(--ease-micro); }
+  [aria-expanded='true'] .chev { transform: rotate(180deg); }
+  .has-menu { position: relative; }
+  .mega { position: absolute; top: calc(100% + 10px); left: -16px; width: min(760px, 80vw); background: var(--sable); color: var(--ink); border-radius: var(--radius); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .35); padding: 28px; }
+  .mega-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .mega-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+  .mega ul { list-style: none; display: grid; gap: 2px; }
+  .mega a { display: block; padding: 8px 10px; margin-inline: -10px; border-radius: 10px; text-decoration: none; font-weight: 550; transition: background-color var(--dur-2) var(--ease-micro), color var(--dur-2) var(--ease-micro); }
+  .mega a:hover { background: var(--sable-2); color: var(--feuille); }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  .call { display: inline-flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: .9375rem; transition: background-color var(--dur-2) var(--ease-micro); }
+  .call :global(svg) { width: 18px; height: 18px; }
+  .call:hover { background: rgba(242, 237, 228, .12); }
+  .burger { display: none; width: 44px; height: 44px; border-radius: 999px; border: 0; background: rgba(242, 237, 228, .12); cursor: pointer; align-items: center; justify-content: center; }
+  .over-light:not(.is-scrolled):not(.menu-open) .burger { background: rgba(15, 42, 30, .08); }
+  .burger :global(svg) { width: 22px; height: 22px; }
+  .burger .i-close, .menu-open .burger .i-open { display: none; }
+  .menu-open .burger .i-close { display: block; }
+  .mobile-menu { position: fixed; inset: var(--header-h) 0 0 0; background: var(--canopee); overflow-y: auto; overscroll-behavior: contain; }
+  .mm-inner { padding-block: 24px 120px; display: grid; gap: 28px; }
+  .mm-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--on-dark-soft); font-weight: 600; }
+  .mm-services { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: -16px; }
+  .mm-services a { display: block; padding: 10px 0; text-decoration: none; font-weight: 550; border-bottom: 1px solid var(--line-dark); }
+  .mm-main { list-style: none; display: grid; }
+  .mm-main a { display: block; padding: 12px 0; font-family: var(--font-display); font-weight: 700; font-size: 2rem; letter-spacing: -0.02em; text-decoration: none; line-height: 1.05; }
+  .mm-cta { display: grid; gap: 10px; }
+  @media (max-width: 1080px) {
+    .nav, .call span { display: none; }
+    .burger { display: inline-flex; }
+    .call { width: 44px; height: 44px; justify-content: center; padding: 0; background: rgba(242, 237, 228, .12); }
+    .over-light:not(.is-scrolled) .call { background: rgba(15, 42, 30, .08); }
+  }
+  @media (max-width: 520px) {
+    .actions .btn { display: none; }
+    .mm-services { grid-template-columns: 1fr; }
+  }
+</style>

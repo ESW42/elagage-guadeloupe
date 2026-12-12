@@ -1,0 +1,31 @@
+---
+import ArtPicture from './ArtPicture.astro';
+import Icon from './Icon.astro';
+import { brand } from '../data/site';
+import img from '../assets/photos/detail-coupe-tronconneuse-copeaux.jpg';
+interface Props { title?: string; text?: string }
+const { title = 'Vos arbres méritent un vrai travail de pro.', text = `Devis gratuit, réponse en ${brand.responseTime}, partout en Guadeloupe.` } = Astro.props;
+---
+<section class="fcta dark" aria-labelledby="fcta-title">
+  <div class="media" aria-hidden="true" data-parallax="0.12"><ArtPicture src={img} alt="" sizes="100vw" imgClass="fc-img" /></div>
+  <div class="container inner">
+    <h2 id="fcta-title" class="title">{title}</h2>
+    <p class="lead txt">{text}</p>
+    <div class="cta">
+      <a class="btn" href="/devis" data-devis-link>Demander mon devis gratuit<Icon name="arrow" class="btn-arrow" /></a>
+      <a class="btn btn--ghost-dark" href={`tel:${brand.phone}`}><Icon name="phone" />{brand.phoneDisplay}</a>
+      <a class="btn btn--wa" href={brand.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+  </div>
+</section>
+<style>
+  .fcta { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(110px, 15vw, 220px); text-align: center; }
+  .media { position: absolute; inset: -12% 0; z-index: -2; }
+  .media :global(picture), .media :global(img) { width: 100%; height: 100%; }
+  .media :global(.fc-img) { object-fit: cover; }
+  .fcta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(80% 90% at 50% 50%, rgba(10, 30, 21, .72) 0%, rgba(10, 30, 21, .92) 100%); }
+  .inner { display: grid; justify-items: center; }
+  .title { font-size: var(--step-h2); line-height: .96; letter-spacing: -0.035em; max-width: 16ch; }
+  .txt { margin-top: 20px; color: var(--on-dark-soft); }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 36px; }
+</style>

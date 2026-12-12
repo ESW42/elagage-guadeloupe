@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+interface Props { before: ImageMetadata; after: ImageMetadata; title: string; place?: string; alt: string; sizes?: string; class?: string }
+const { before, after, title, place, alt, sizes = '(max-width: 760px) 92vw, 50vw', class: cls = '' } = Astro.props;
+const id = 'ba-' + Math.random().toString(36).slice(2, 8);
+---
+<figure class={`ba ${cls}`} data-ba style="--pos: 50%">
+  <div class="ba-frame" style={`aspect-ratio: ${after.width} / ${after.height}`}>
+    <Image src={after} alt={`Après : ${alt}`} widths={[480, 800, 1200]} sizes={sizes} class="ba-img" />
+    <div class="ba-before" aria-hidden="true">
+      <Image src={before} alt="" widths={[480, 800, 1200]} sizes={sizes} class="ba-img" />
+    </div>
+    <span class="ba-tag ba-tag--l" aria-hidden="true">Avant</span>
+    <span class="ba-tag ba-tag--r" aria-hidden="true">Après</span>
+    <span class="ba-line" aria-hidden="true"><span class="ba-knob"><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+    <label class="sr-only" for={id}>Comparer avant et après : {title}</label>
+    <input id={id} type="range" min="0" max="100" value="50" class="ba-range" />
+  </div>
+  <figcaption class="ba-cap"><strong>{title}</strong>{place && <span> · {place}</span>}</figcaption>
+</figure>
+<style>
+  .ba { margin: 0; }
+  .ba-frame { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sable-2); user-select: none; touch-action: pan-y; }
+  .ba-frame :global(.ba-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ba-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .ba-tag { position: absolute; top: 14px; padding: 6px 12px; border-radius: 999px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(15, 42, 30, .8); color: var(--on-dark); backdrop-filter: blur(6px); pointer-events: none; }
+  .ba-tag--l { left: 14px; }
+  .ba-tag--r { right: 14px; background: var(--orange); color: var(--canopee); }
+  .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; translate: -50% 0; background: var(--orange); box-shadow: 0 0 0 1px rgba(15, 42, 30, .25); pointer-events: none; }
+  .ba-knob { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%; background: var(--orange); color: var(--canopee); display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .5); }
+  .ba-knob svg { width: 22px; height: 22px; }
+  .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  .ba-frame { cursor: ew-resize; }
+  .ba-frame :global(img) { pointer-events: none; -webkit-user-drag: none; }
+  .ba-range:focus-visible + * , .ba-frame:focus-within .ba-knob { outline: 3px solid var(--sable); outline-offset: 2px; }
+  .ba-cap { margin-top: 12px; font-size: .9375rem; color: var(--ink-soft); }
+  .ba-cap strong { color: var(--ink); font-weight: 650; }
+  :global(.dark) .ba-cap { color: var(--on-dark-soft); }
+  :global(.dark) .ba-cap strong { color: var(--on-dark); }
+</style>

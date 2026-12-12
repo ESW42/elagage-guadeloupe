@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { brand } from '../data/site';
+---
+<Base title="Demande reçue · Merci !" description="Votre demande de devis a bien été envoyée." noindex>
+  <section class="merci dark">
+    <div class="container inner">
+      <div class="ic"><Icon name="check" /></div>
+      <h1 class="title">Demande bien reçue.</h1>
+      <p class="lead muted">On revient vers vous en {brand.responseTime} pendant nos horaires d'ouverture. Pour une urgence, appelez directement.</p>
+      <div class="cta">
+        <a class="btn" href={`tel:${brand.phone}`}><Icon name="phone" />{brand.phoneDisplay}</a>
+        <a class="btn btn--wa" href={brand.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+        <a class="btn btn--ghost-dark" href="/">Retour à l'accueil</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .merci { min-height: 100svh; display: grid; align-items: center; padding-top: var(--header-h); }
+  .inner { display: grid; justify-items: center; text-align: center; gap: 18px; }
+  .ic { width: 72px; height: 72px; border-radius: 50%; background: var(--orange); color: var(--canopee); display: grid; place-items: center; }
+  .ic :global(svg) { width: 36px; height: 36px; }
+  .title { font-size: var(--step-h2); letter-spacing: -0.035em; }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+</style>

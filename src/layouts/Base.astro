@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { brand, hours, communes } from '../data/site';
+import { services } from '../data/services';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+  headerTone?: 'over-dark' | 'over-light';
+}
+const { title, description, image = '/og.jpg', noindex = false, jsonld = [], headerTone = 'over-dark' } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site).href;
+const ogImage = new URL(image, site).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['HomeAndConstructionBusiness', 'LocalBusiness'],
+  '@id': new URL('/#entreprise', site).href,
+  name: brand.legalName,
+  alternateName: brand.name,
+  description: "Élagage, abattage, bûcheronnage, débroussaillage, taille de haies et entretien de terrain partout en Guadeloupe. Devis gratuit, réponse en moins de 4 h, urgences 7 j / 7.",
+  url: site.href,
+  telephone: brand.phoneIntl.replace(/\s/g, ''),
+  ...(brand.email ? { email: brand.email } : {}),
+  image: new URL('/og.jpg', site).href,
+  logo: new URL('/favicon.svg', site).href,
+  priceRange: '€€',
+  currenciesAccepted: 'EUR',
+  address: { '@type': 'PostalAddress', addressRegion: 'Guadeloupe', addressCountry: 'GP' },
+  areaServed: [{ '@type': 'AdministrativeArea', name: 'Guadeloupe' }, ...communes.map((c) => ({ '@type': 'City', name: c.name }))],
+  openingHoursSpecification: hours.spec.map((h) => ({ '@type': 'OpeningHoursSpecification', ...h })),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: new URL(`/services/${s.slug}`, site).href } })),
+  },
+  knowsLanguage: ['fr'],
+};
+const schemas = [business, ...jsonld];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#0f2a1e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/ApfelGrotezk-Fett.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={brand.legalName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="geo.region" content="GP" />
+    <meta name="geo.placename" content="Guadeloupe" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header tone={headerTone} />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

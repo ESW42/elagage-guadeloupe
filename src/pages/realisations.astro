@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Realisations from '../components/Realisations.astro';
+import { Image } from 'astro:assets';
+import FinalCta from '../components/FinalCta.astro';
+import Reviews from '../components/Reviews.astro';
+import heroImg from '../assets/photos/service-abattage-demontage-arbre.jpg';
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/{service,detail}-*.jpg', { eager: true });
+const gallery = Object.entries(all).map(([p, m]) => ({ src: m.default, name: p.split('/').pop()!.replace('.jpg', '') }));
+const alt = (n: string) => n.replace(/^(service|detail)-/, '').replace(/-/g, ' ').replace(/guadeloupe/, 'en Guadeloupe');
+import type { ImageMetadata } from 'astro';
+---
+<Base title="Réalisations · Avant / après d'élagage et d'entretien en Guadeloupe" description="Cocotiers nettoyés, arbres démontés, terrains débroussaillés, haies taillées : découvrez nos chantiers en avant / après partout en Guadeloupe.">
+  <PageHero title="Nos réalisations en Guadeloupe" lead="Cocotiers nettoyés, arbres allégés ou démontés, terrains remis à plat, haies remises au carré. Glissez sur les photos pour comparer." image={heroImg} imageAlt="Démontage d'un arbre par rétention près d'une case créole" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Réalisations' }]} />
+  <Realisations heading={false} />
+  <section class="section gal" aria-labelledby="gal-title">
+    <div class="container">
+      <h2 id="gal-title" class="h2">Sur le terrain</h2>
+      <ul class="grid" data-reveal="items">
+        {gallery.map((g) => <li><Image src={g.src} alt={alt(g.name)} widths={[400, 700, 1000]} sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 31vw" /></li>)}
+      </ul>
+    </div>
+  </section>
+  <Reviews />
+  <FinalCta />
+</Base>
+<style>
+  .gal { padding-top: 0; }
+  .grid { list-style: none; columns: 3 300px; column-gap: 16px; margin-top: 40px; }
+  .grid li { break-inside: avoid; margin-bottom: 16px; border-radius: var(--radius); overflow: hidden; background: var(--sable-2); }
+  .grid :global(img) { width: 100%; height: auto; }
+</style>

@@ -1,0 +1,198 @@
+/* ---------- Polices (auto-hébergées) + polices de secours calibrées ----------
+   Les « Fallback » ont la même largeur et la même hauteur de ligne que les vraies
+   polices : quand la vraie police arrive, le texte ne bouge pas (pas de saut au
+   rechargement, CLS ≈ 0). */
+@font-face {
+  font-family: 'Apfel Grotezk';
+  src: url('/fonts/ApfelGrotezk-Fett.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Apfel Grotezk';
+  src: url('/fonts/ApfelGrotezk-Mittel.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'), url('/fonts/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Apfel Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 700;
+  size-adjust: 91.5%;
+  ascent-override: 101.9%;
+  descent-override: 30.6%;
+  line-gap-override: 7.6%;
+}
+@font-face {
+  font-family: 'Apfel Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  font-weight: 500;
+  size-adjust: 97%;
+  ascent-override: 96%;
+  descent-override: 28.9%;
+  line-gap-override: 7.2%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 104.6%;
+  ascent-override: 96%;
+  descent-override: 28.2%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Couleurs de marque */
+  --canopee: #0f2a1e;
+  --canopee-2: #133424;
+  --canopee-3: #1a4230;
+  --feuille: #1f4d35;
+  --sable: #f2ede4;
+  --sable-2: #e8e1d4;
+  --sable-3: #d9d0bf;
+  --ecorce: #5a3e2b;
+  --orange: #ff6b1a;
+  --orange-2: #ff8540;
+  --seve: #c9e26b;
+  --ink: #0f2a1e;
+  --ink-soft: #3d5247;
+  --on-dark: #f2ede4;
+  --on-dark-soft: rgba(242, 237, 228, 0.74);
+  --line-dark: rgba(242, 237, 228, 0.14);
+  --line-light: rgba(15, 42, 30, 0.14);
+
+  --font-display: 'Apfel Grotezk', 'Apfel Fallback', 'Arial', sans-serif;
+  --font-body: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Mouvement : une famille de courbes, une échelle de durées */
+  --ease-micro: cubic-bezier(.33, 1, .68, 1);
+  --ease-enter: cubic-bezier(.25, 1, .5, 1);
+  --ease-reveal: cubic-bezier(.16, 1, .3, 1);
+  --ease-exit: cubic-bezier(.32, 0, .67, 0);
+  --ease-move: cubic-bezier(.76, 0, .24, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 350ms;
+  --dur-4: 600ms;
+  --dur-5: 1000ms;
+
+  /* Typo fluide (390 px → 1440 px) */
+  --step-meta: 0.8125rem;
+  --step-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --step-lead: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+  --step-h3: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  --step-h2: clamp(2.25rem, 1.5rem + 3vw, 4.75rem);
+  --step-hero: clamp(2.6rem, 1.55rem + 4.4vw, 6.25rem);
+  --step-poster: clamp(5rem, 2rem + 13vw, 17rem);
+
+  --radius: 18px;
+  --radius-sm: 12px;
+  --pad: clamp(20px, 4.2vw, 64px);
+  --maxw: 1400px;
+  --header-h: 72px;
+  --section-y: clamp(80px, 11vw, 168px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--sable);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, picture, video, canvas, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; }
+
+::selection { background: var(--orange); color: var(--canopee); }
+
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 1000;
+  background: var(--orange); color: var(--canopee); padding: 12px 18px; border-radius: 10px;
+  font-weight: 600; text-decoration: none; transition: top var(--dur-2) var(--ease-micro);
+}
+.skip-link:focus { top: 12px; }
+
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.container { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
+.section { padding-block: var(--section-y); }
+.dark { background: var(--canopee); color: var(--on-dark); }
+.dark .muted, .muted-dark { color: var(--on-dark-soft); }
+.muted { color: var(--ink-soft); }
+.tone { color: var(--orange); }
+.dark .tone-soft, .tone-soft { color: var(--on-dark-soft); }
+
+.h2 { font-size: var(--step-h2); line-height: 0.98; letter-spacing: -0.03em; }
+.h3 { font-size: var(--step-h3); line-height: 1.08; }
+.lead { font-size: var(--step-lead); line-height: 1.45; }
+.measure { max-width: 60ch; }
+
+/* Boutons : changement de ton au survol, la boîte ne bouge jamais */
+.btn {
+  --btn-bg: var(--orange); --btn-fg: var(--canopee); --btn-bg-h: var(--orange-2);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px; border-radius: 999px; border: 0;
+  background: var(--btn-bg); color: var(--btn-fg);
+  font-family: var(--font-body); font-weight: 650; font-size: 1rem; letter-spacing: -0.005em;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease-micro), color var(--dur-2) var(--ease-micro), box-shadow var(--dur-2) var(--ease-micro);
+}
+.btn:hover { background: var(--btn-bg-h); }
+.btn:active { box-shadow: inset 0 0 0 999px rgba(0,0,0,.08); }
+.btn svg { width: 20px; height: 20px; flex: none; transition: transform var(--dur-2) var(--ease-micro); }
+.btn:hover .btn-arrow { transform: translateX(3px); }
+.btn--ghost-dark { --btn-bg: transparent; --btn-fg: var(--on-dark); --btn-bg-h: rgba(242,237,228,.1); box-shadow: inset 0 0 0 1.5px var(--line-dark); }
+.btn--ghost-light { --btn-bg: transparent; --btn-fg: var(--ink); --btn-bg-h: rgba(15,42,30,.06); box-shadow: inset 0 0 0 1.5px var(--line-light); }
+.btn--dark { --btn-bg: var(--canopee); --btn-fg: var(--on-dark); --btn-bg-h: var(--feuille); }
+.btn--wa { --btn-bg: #167a43; --btn-fg: #fff; --btn-bg-h: #126638; }
+.btn--sm { min-height: 44px; padding: 0 18px; font-size: .9375rem; }
+
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: currentColor; transition: color var(--dur-2) var(--ease-micro); }
+.link:hover { color: var(--orange); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  font-size: .875rem; font-weight: 550; line-height: 1.2;
+  background: rgba(242,237,228,.1); color: var(--on-dark); box-shadow: inset 0 0 0 1px var(--line-dark);
+}
+.chip svg { width: 16px; height: 16px; }
+
+.stars { display: inline-flex; gap: 2px; color: #fbbc04; }
+.stars svg { width: 16px; height: 16px; }
+
+/* Révélations : contenu visible par défaut ; le JS ne fait que le "poser" */
+[data-reveal] { will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, outline-color, fill, stroke, opacity, box-shadow !important;
+    scroll-behavior: auto !important;
+  }
+}

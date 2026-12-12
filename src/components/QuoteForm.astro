@@ -1,0 +1,249 @@
+---
+import Icon from './Icon.astro';
+import { communes, brand } from '../data/site';
+import { formServices } from '../data/services';
+interface Props { id?: string; preselect?: string[]; commune?: string; title?: string; compact?: boolean; source?: string }
+const { id = 'devis', preselect = [], commune = '', title = 'Votre devis gratuit', compact = false, source = '' } = Astro.props;
+const gt = communes.filter((c) => c.island === 'Grande-Terre');
+const bt = communes.filter((c) => c.island === 'Basse-Terre');
+const radio = (name: string, opts: string[]) => opts.map((o, i) => ({ id: `${id}-${name}-${i}`, value: o }));
+---
+<form class={`qf ${compact ? 'qf--compact' : ''}`} id={id} action="/api/devis" method="post" enctype="multipart/form-data" novalidate data-quote-form>
+  <div class="qf-head">
+    <p class="qf-title">{title}</p>
+    <p class="qf-sub"><Icon name="clock" /> Réponse en {brand.responseTime} · Sans engagement</p>
+    <div class="qf-progress js-only" aria-hidden="true"><span data-progress></span></div>
+    <p class="qf-stepinfo js-only" aria-live="polite" data-stepinfo>Étape 1 sur 4</p>
+  </div>
+
+  <div class="qf-steps">
+    <fieldset class="qf-step" data-step="1">
+      <legend class="qf-legend">Quels travaux ?</legend>
+      <p class="qf-hint">Plusieurs choix possibles.</p>
+      <div class="qf-chips">
+        {formServices.map((s, i) => (
+          <label class="qf-chip" for={`${id}-svc-${i}`}>
+            <input type="checkbox" id={`${id}-svc-${i}`} name="services" value={s} checked={preselect.includes(s)} />
+            <span>{s === 'Urgence' ? <><Icon name="bolt" />Urgence</> : s}</span>
+          </label>
+        ))}
+      </div>
+      <p class="qf-error" data-error-for="services" hidden>Choisissez au moins un type de travaux.</p>
+    </fieldset>
+
+    <fieldset class="qf-step" data-step="2">
+      <legend class="qf-legend">Où et quel chantier ?</legend>
+      <div class="qf-grid">
+        <div class="qf-field qf-span">
+          <label for={`${id}-commune`}>Commune</label>
+          <div class="qf-select">
+            <select id={`${id}-commune`} name="commune" required>
+              <option value="">Choisir la commune</option>
+              <optgroup label="Grande-Terre">{gt.map((c) => <option value={c.name} selected={c.slug === commune}>{c.name}</option>)}</optgroup>
+              <optgroup label="Basse-Terre">{bt.map((c) => <option value={c.name} selected={c.slug === commune}>{c.name}</option>)}</optgroup>
+            </select>
+            <Icon name="chevron" />
+          </div>
+          <p class="qf-error" data-error-for="commune" hidden>Indiquez la commune du chantier.</p>
+        </div>
+        <div class="qf-field qf-span">
+          <span class="qf-label" id={`${id}-client-l`}>Vous êtes</span>
+          <div class="qf-seg" role="radiogroup" aria-labelledby={`${id}-client-l`}>
+            {radio('client', ['Particulier', 'Professionnel']).map((o, i) => (
+              <label for={o.id}><input type="radio" id={o.id} name="client" value={o.value} checked={i === 0} /><span>{o.value}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="qf-field qf-span">
+          <span class="qf-label" id={`${id}-surface-l`}>Surface du terrain</span>
+          <div class="qf-pills" role="radiogroup" aria-labelledby={`${id}-surface-l`}>
+            {radio('surface', ['< 500 m²', '500 – 2 000 m²', '> 2 000 m²', 'Je ne sais pas']).map((o) => (
+              <label for={o.id}><input type="radio" id={o.id} name="surface" value={o.value} /><span>{o.value}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="qf-field qf-span">
+          <span class="qf-label" id={`${id}-hauteur-l`}>Hauteur des arbres</span>
+          <div class="qf-pills" role="radiogroup" aria-labelledby={`${id}-hauteur-l`}>
+            {radio('hauteur', ['< 5 m', '5 – 10 m', '> 10 m', 'Pas d\'arbre']).map((o) => (
+              <label for={o.id}><input type="radio" id={o.id} name="hauteur" value={o.value} /><span>{o.value}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="qf-field qf-span">
+          <span class="qf-label" id={`${id}-delai-l`}>Délai souhaité</span>
+          <div class="qf-pills" role="radiogroup" aria-labelledby={`${id}-delai-l`}>
+            {radio('delai', ['Urgent', 'Sous 2 semaines', 'Dans le mois', 'Je me renseigne']).map((o) => (
+              <label for={o.id}><input type="radio" id={o.id} name="delai" value={o.value} /><span>{o.value}</span></label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="qf-step" data-step="3">
+      <legend class="qf-legend">Photos et détails <span class="qf-opt">(facultatif)</span></legend>
+      <p class="qf-hint">Avec 2 ou 3 photos, on peut souvent chiffrer sans se déplacer.</p>
+      <label class="qf-drop" for={`${id}-photos`} data-drop>
+        <Icon name="camera" />
+        <span class="qf-drop-t"><strong>Ajouter des photos</strong><br /><span>Jusqu'à 4 images · prises au téléphone, c'est parfait</span></span>
+        <input type="file" id={`${id}-photos`} name="photos" accept="image/*" multiple data-photos />
+      </label>
+      <ul class="qf-thumbs" data-thumbs></ul>
+      <div class="qf-field">
+        <label for={`${id}-message`}>Décrivez votre besoin</label>
+        <textarea id={`${id}-message`} name="message" rows="3" placeholder="Ex. : 3 cocotiers au-dessus de la piscine, palmes sèches et noix à retirer."></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset class="qf-step" data-step="4">
+      <legend class="qf-legend">Où vous envoyer le devis ?</legend>
+      <div class="qf-grid">
+        <div class="qf-field qf-span">
+          <label for={`${id}-name`}>Nom et prénom</label>
+          <input type="text" id={`${id}-name`} name="name" autocomplete="name" required />
+          <p class="qf-error" data-error-for="name" hidden>Indiquez votre nom.</p>
+        </div>
+        <div class="qf-field">
+          <label for={`${id}-phone`}>Téléphone</label>
+          <input type="tel" id={`${id}-phone`} name="phone" autocomplete="tel" inputmode="tel" placeholder="0690 00 00 00" required />
+          <p class="qf-error" data-error-for="phone" hidden>Indiquez un numéro valide.</p>
+        </div>
+        <div class="qf-field">
+          <label for={`${id}-email`}>E-mail <span class="qf-opt">(facultatif)</span></label>
+          <input type="email" id={`${id}-email`} name="email" autocomplete="email" inputmode="email" />
+          <p class="qf-error" data-error-for="email" hidden>Cette adresse ne semble pas valide.</p>
+        </div>
+        <div class="qf-field qf-span">
+          <span class="qf-label" id={`${id}-contact-l`}>On vous recontacte par</span>
+          <div class="qf-seg qf-seg--3" role="radiogroup" aria-labelledby={`${id}-contact-l`}>
+            {radio('contact', ['Appel', 'WhatsApp', 'SMS']).map((o, i) => (
+              <label for={o.id}><input type="radio" id={o.id} name="contact" value={o.value} checked={i === 0} /><span>{o.value}</span></label>
+            ))}
+          </div>
+        </div>
+        <label class="qf-consent qf-span" for={`${id}-consent`}>
+          <input type="checkbox" id={`${id}-consent`} name="consent" value="oui" required />
+          <span>J'accepte d'être recontacté au sujet de ma demande. Mes données ne servent qu'à établir le devis (<a class="link" href="/confidentialite">confidentialité</a>).</span>
+        </label>
+        <p class="qf-error qf-span" data-error-for="consent" hidden>Merci de cocher cette case pour envoyer la demande.</p>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="qf-hp" aria-hidden="true">
+    <label for={`${id}-website`}>Ne pas remplir</label>
+    <input type="text" id={`${id}-website`} name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="t" value="" data-t />
+  <input type="hidden" name="source" value={source} data-source />
+
+  <div class="qf-nav">
+    <button type="button" class="qf-back js-only" data-back hidden><Icon name="arrow" class="flip" />Retour</button>
+    <button type="button" class="btn qf-next js-only" data-next>Continuer<Icon name="arrow" class="btn-arrow" /></button>
+    <button type="submit" class="btn qf-submit" data-submit>Recevoir mon devis gratuit<Icon name="arrow" class="btn-arrow" /></button>
+  </div>
+  <p class="qf-formerror" role="alert" data-formerror hidden></p>
+  <p class="qf-reassure"><Icon name="shield" /> Vos infos restent entre nous. Pas de démarchage.</p>
+
+  <div class="qf-success" data-success hidden tabindex="-1">
+    <div class="qf-success-icon"><Icon name="check" /></div>
+    <p class="qf-title">Demande bien reçue&nbsp;!</p>
+    <p>On revient vers vous en {brand.responseTime} pendant nos horaires d'ouverture. Pour une urgence, appelez directement.</p>
+    <div class="qf-success-cta">
+      <a class="btn" href={`tel:${brand.phone}`}><Icon name="phone" />{brand.phoneDisplay}</a>
+      <a class="btn btn--wa" href={brand.whatsapp} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+    </div>
+  </div>
+</form>
+
+<style>
+  .qf { position: relative; background: #f8f5ef; color: var(--ink); border-radius: 26px; padding: clamp(20px, 2.4vw, 32px); box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(15, 42, 30, .06); }
+  .qf-head { margin-bottom: 18px; }
+  .qf-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -0.025em; line-height: 1.05; }
+  .qf-sub { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--ink-soft); font-size: .875rem; font-weight: 500; }
+  .qf-sub :global(svg) { width: 16px; height: 16px; color: var(--feuille); }
+  .qf-progress { height: 4px; background: var(--sable-2); border-radius: 4px; margin-top: 16px; overflow: hidden; }
+  .qf-progress span { display: block; height: 100%; width: 25%; background: var(--orange); border-radius: 4px; transition: width var(--dur-4) var(--ease-enter); }
+  .qf-stepinfo { font-size: .75rem; color: var(--ink-soft); margin-top: 8px; font-weight: 550; letter-spacing: .02em; }
+  .qf-step { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .qf-step + .qf-step { margin-top: 28px; }
+  .qf-legend { padding: 0; font-weight: 650; font-size: 1.0625rem; margin-bottom: 4px; }
+  .qf-opt { font-weight: 450; color: var(--ink-soft); font-size: .875em; }
+  .qf-hint { font-size: .875rem; color: var(--ink-soft); margin-bottom: 12px; }
+  .qf-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .qf-chip { position: relative; cursor: pointer; }
+  .qf-chip input, .qf-seg input, .qf-pills input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .qf-chip span { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--sable-2); font-weight: 560; font-size: .9375rem; line-height: 1.15; transition: box-shadow var(--dur-2) var(--ease-micro), background-color var(--dur-2) var(--ease-micro), color var(--dur-2) var(--ease-micro); }
+  .qf-chip span :global(svg) { width: 16px; height: 16px; color: var(--orange); }
+  .qf-chip:hover span { box-shadow: inset 0 0 0 1.5px var(--sable-3); }
+  .qf-chip input:checked + span { background: var(--canopee); color: var(--on-dark); box-shadow: inset 0 0 0 1.5px var(--canopee); }
+  .qf-chip input:checked + span::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
+  .qf-chip input:focus-visible + span, .qf-seg input:focus-visible + span, .qf-pills input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .qf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .qf-span { grid-column: 1 / -1; }
+  .qf-field label, .qf-label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 6px; }
+  .qf-field input:not([type='radio']):not([type='checkbox']), .qf-field textarea, .qf-select select {
+    width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 14px; border: 0; background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--sable-2); font-size: 1rem; transition: box-shadow var(--dur-2) var(--ease-micro);
+  }
+  .qf-field textarea { resize: vertical; min-height: 88px; }
+  .qf-field input:hover, .qf-field textarea:hover, .qf-select select:hover { box-shadow: inset 0 0 0 1.5px var(--sable-3); }
+  .qf-field input:focus, .qf-field textarea:focus, .qf-select select:focus { outline: none; box-shadow: inset 0 0 0 2px var(--feuille); }
+  .qf-field [aria-invalid='true'] { box-shadow: inset 0 0 0 2px #c2410c !important; }
+  .qf-select { position: relative; }
+  .qf-select select { appearance: none; padding-right: 42px; cursor: pointer; }
+  .qf-select :global(svg) { position: absolute; right: 14px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; pointer-events: none; }
+  .qf-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--sable-2); border-radius: 14px; gap: 4px; }
+  .qf-seg--3 { grid-template-columns: repeat(3, 1fr); }
+  .qf-seg label, .qf-pills label { position: relative; cursor: pointer; }
+  .qf-seg span { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; font-weight: 600; font-size: .9375rem; transition: background-color var(--dur-2) var(--ease-micro), box-shadow var(--dur-2) var(--ease-micro); }
+  .qf-seg input:checked + span { background: #fff; box-shadow: 0 2px 8px -2px rgba(15, 42, 30, .25); }
+  .qf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qf-pills span { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--sable-2); font-size: .875rem; font-weight: 560; transition: background-color var(--dur-2) var(--ease-micro), color var(--dur-2) var(--ease-micro), box-shadow var(--dur-2) var(--ease-micro); }
+  .qf-pills label:hover span { box-shadow: inset 0 0 0 1.5px var(--sable-3); }
+  .qf-pills input:checked + span { background: var(--canopee); color: var(--on-dark); box-shadow: inset 0 0 0 1.5px var(--canopee); }
+  .qf-drop { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; border: 1.5px dashed var(--sable-3); background: #fff; cursor: pointer; transition: border-color var(--dur-2) var(--ease-micro), background-color var(--dur-2) var(--ease-micro); }
+  .qf-drop:hover, .qf-drop.is-over { border-color: var(--feuille); background: #fbfaf6; }
+  .qf-drop > :global(svg) { width: 28px; height: 28px; color: var(--feuille); flex: none; }
+  .qf-drop-t { font-size: .9375rem; line-height: 1.35; }
+  .qf-drop-t span { font-size: .8125rem; color: var(--ink-soft); }
+  .qf-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .qf-drop:focus-within { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .qf-thumbs { list-style: none; display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+  .qf-thumbs:empty { display: none; }
+  .qf-thumbs li { position: relative; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--sable-2); }
+  .qf-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .qf-thumbs button { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(15, 42, 30, .8); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .qf-thumbs button :global(svg) { width: 14px; height: 14px; }
+  .qf-step[data-step='3'] .qf-field { margin-top: 4px; }
+  .qf-consent { display: flex; gap: 10px; align-items: flex-start; font-size: .8125rem; color: var(--ink-soft); line-height: 1.45; cursor: pointer; }
+  .qf-consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--canopee); flex: none; }
+  .qf-error, .qf-formerror { color: #b3380a; font-size: .8125rem; font-weight: 550; margin-top: 6px; }
+  .qf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .qf-nav { display: flex; gap: 10px; margin-top: 22px; }
+  .qf-nav .btn { flex: 1; }
+  .qf-back { display: inline-flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--sable-2); font-weight: 600; cursor: pointer; transition: background-color var(--dur-2) var(--ease-micro); }
+  .qf-back:hover { background: var(--sable-3); }
+  .qf-back :global(svg) { width: 18px; height: 18px; }
+  .flip { transform: scaleX(-1); }
+  .qf-reassure { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: .75rem; color: var(--ink-soft); }
+  .qf-reassure :global(svg) { width: 14px; height: 14px; }
+  .qf-success { position: absolute; inset: 0; background: #f8f5ef; border-radius: inherit; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: clamp(24px, 3vw, 40px); }
+  .qf-success[hidden] { display: none; }
+  .qf-success-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--canopee); color: var(--orange); display: grid; place-items: center; }
+  .qf-success-icon :global(svg) { width: 28px; height: 28px; }
+  .qf-success-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .js-only { display: none; }
+  /* Mode pas à pas (JS) : une étape à la fois */
+  :global(.js) .qf.is-stepper .js-only { display: block; }
+  :global(.js) .qf.is-stepper .qf-nav .js-only { display: inline-flex; }
+  :global(.js) .qf.is-stepper .qf-back[hidden], :global(.js) .qf.is-stepper .qf-next[hidden], :global(.js) .qf.is-stepper .qf-submit[hidden] { display: none; }
+  :global(.js) .qf.is-stepper .qf-step { display: none; }
+  :global(.js) .qf.is-stepper .qf-step.is-active { display: block; margin-top: 0; animation: qfIn var(--dur-4) var(--ease-enter); }
+  @keyframes qfIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 420px) {
+    .qf-grid { grid-template-columns: 1fr; }
+    .qf-chip span { font-size: .875rem; padding: 10px 12px; }
+  }
+</style>

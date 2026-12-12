@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Team from '../components/Team.astro';
+import Gear from '../components/Gear.astro';
+import Process from '../components/Process.astro';
+import FinalCta from '../components/FinalCta.astro';
+import Icon from '../components/Icon.astro';
+import heroImg from '../assets/photos/equipe-chantier-briefing.jpg';
+const values = [
+  { t: 'La sécurité d\'abord', d: 'Équipements de protection, périmètre balisé, descente des branches à la corde : aucun chantier ne commence sans ça.' },
+  { t: 'Le respect de l\'arbre', d: 'On taille pour que l\'arbre vive mieux, pas pour le mutiler. Pas d\'étêtage, pas de griffes sur les cocotiers.' },
+  { t: 'Un chantier propre', d: 'On part quand tout est ramassé, broyé ou évacué. Votre jardin doit être plus beau qu\'avant notre arrivée.' },
+  { t: 'Une réponse rapide', d: 'Devis en moins de 4 h, urgences 7 j / 7. Un seul numéro, une seule équipe.' },
+];
+---
+<Base title="L'équipe et le matériel · Élagueurs et paysagistes en Guadeloupe" description="Une équipe locale d'élagueurs-grimpeurs et de paysagistes, équipée de matériel professionnel, au service des particuliers et des pros partout en Guadeloupe.">
+  <PageHero title="Des élagueurs et paysagistes d'ici" lead="Une équipe guadeloupéenne qui connaît le terrain, les essences tropicales et la saison cyclonique, et qui travaille avec un matériel professionnel." image={heroImg} imageAlt="L'équipe en briefing sécurité devant le pick-up chargé de matériel" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'L\'équipe' }]} />
+  <section class="section vals" aria-labelledby="vals-title">
+    <div class="container">
+      <h2 id="vals-title" class="h2">Notre façon<br /><span class="muted">de travailler.</span></h2>
+      <ul class="grid" data-reveal="items">{values.map((v) => <li><Icon name="leaf" /><h3>{v.t}</h3><p class="muted">{v.d}</p></li>)}</ul>
+    </div>
+  </section>
+  <Team full />
+  <Gear />
+  <Process />
+  <FinalCta />
+</Base>
+<style>
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 48px; }
+  .grid li { padding: 26px; border-radius: var(--radius); background: #fbf8f2; box-shadow: 0 0 0 1px var(--line-light); display: grid; gap: 10px; align-content: start; }
+  .grid :global(svg) { width: 28px; height: 28px; color: var(--feuille); }
+  .grid h3 { font-size: 1.375rem; letter-spacing: -0.02em; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+interface Props { exclude?: string; title?: string; lead?: string; limit?: number }
+const { exclude, title = 'Tout ce que vos arbres et vos terrains demandent', lead = "Deux métiers, une seule équipe : l'élagage et le bûcheronnage d'un côté, le paysagisme et l'entretien de l'autre. Vous avez un seul interlocuteur, du cocotier à la pelouse.", limit } = Astro.props;
+let list = services.filter((s) => s.slug !== exclude);
+if (limit) list = list.slice(0, limit);
+---
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="head">
+      <h2 id="services-title" class="h2">{title}</h2>
+      <p class="lead muted measure">{lead}</p>
+    </div>
+    <ul class="grid" data-reveal="items">
+      {list.map((s, i) => (
+        <li class={`card ${!exclude && i < 2 ? 'card--big' : ''}`}>
+          <a href={`/services/${s.slug}`} class="card-link">
+            <div class="card-media">
+              <Image src={s.image} alt={s.imageAlt} widths={[400, 640, 900]} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw" class="card-img" />
+              <span class="fam">{s.family}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">{s.name}</h3>
+              <p class="card-text">{s.short}</p>
+              <span class="card-cta">En savoir plus <Icon name="arrow" /></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 72px); }
+  .grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { min-width: 0; }
+  .card--big { grid-column: span 1; }
+  .card-link { display: flex; flex-direction: column; height: 100%; text-decoration: none; background: #fbf8f2; border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 1px var(--line-light); transition: box-shadow var(--dur-2) var(--ease-micro), background-color var(--dur-2) var(--ease-micro); }
+  .card-link:hover { box-shadow: 0 0 0 1px var(--feuille), 0 24px 48px -28px rgba(15, 42, 30, .45); background: #fff; }
+  .card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sable-2); }
+  .card-media :global(.card-img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-5) var(--ease-reveal); }
+  .card-link:hover :global(.card-img) { transform: scale(1.04); }
+  .fam { position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(15, 42, 30, .78); color: var(--on-dark); font-size: .75rem; font-weight: 600; backdrop-filter: blur(6px); }
+  .card-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; flex: 1; }
+  .card-title { font-size: 1.5rem; letter-spacing: -0.025em; }
+  .card-text { color: var(--ink-soft); font-size: .9375rem; }
+  .card-cta { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: .9375rem; color: var(--feuille); }
+  .card-cta :global(svg) { width: 18px; height: 18px; transition: transform var(--dur-2) var(--ease-micro); }
+  .card-link:hover .card-cta :global(svg) { transform: translateX(4px); }
+  @media (min-width: 1101px) {
+    .grid { grid-template-columns: repeat(6, 1fr); }
+    .card { grid-column: span 2; }
+    .card--big { grid-column: span 3; }
+    .card--big .card-media { aspect-ratio: 16 / 9; }
+    .card--big .card-title { font-size: 2rem; }
+  }
+  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 860px) { .head { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    /* Mobile : les services secondaires passent en lignes compactes pour raccourcir le scroll */
+    .card:not(.card--big) .card-link { flex-direction: row; align-items: stretch; }
+    .card:not(.card--big) .card-media { flex: 0 0 34%; aspect-ratio: auto; min-height: 128px; }
+    .card:not(.card--big) .fam, .card:not(.card--big) .card-cta { display: none; }
+    .card:not(.card--big) .card-body { padding: 14px 16px; gap: 4px; justify-content: center; }
+    .card:not(.card--big) .card-title { font-size: 1.125rem; }
+    .card:not(.card--big) .card-text { font-size: .875rem; line-height: 1.45; }
+  }
+</style>

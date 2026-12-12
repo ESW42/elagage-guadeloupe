@@ -1,0 +1,60 @@
+---
+import GoogleG from './GoogleG.astro';
+import Stars from './Stars.astro';
+import { reviews, rating } from '../data/site';
+const initials = (n: string) => n.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+const tints = ['#1f4d35', '#5a3e2b', '#a8410a', '#3d5247', '#556625', '#0f2a1e'];
+---
+<!-- AVIS PROVISOIRES : à remplacer par les vrais avis Google avant la mise en ligne publique (voir src/data/site.ts). -->
+<section class="section reviews" id="avis" aria-labelledby="reviews-title">
+  <div class="container">
+    <div class="head">
+      <div>
+        <h2 id="reviews-title" class="h2">Ils nous ont<br /><span class="muted">confié leurs arbres.</span></h2>
+      </div>
+      <div class="score">
+        <GoogleG class="g" />
+        <div>
+          <p class="val">{rating.value}<span>/5</span></p>
+          <Stars label={`Note moyenne ${rating.value} sur 5`} />
+          <p class="src">Avis Google</p>
+        </div>
+      </div>
+    </div>
+    <ul class="grid" data-reveal="items">
+      {reviews.map((r, i) => (
+        <li class="card">
+          <div class="top">
+            <span class="av" style={`background:${tints[i % tints.length]}`} aria-hidden="true">{initials(r.name)}</span>
+            <div class="who">
+              <p class="name">{r.name}</p>
+              <p class="meta">{r.commune} · {r.when}</p>
+            </div>
+            <GoogleG class="g-sm" />
+          </div>
+          <Stars n={r.rating} />
+          <p class="text">{r.text}</p>
+          <p class="svc">{r.service}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: clamp(40px, 5vw, 64px); }
+  .score { display: flex; align-items: center; gap: 18px; padding: 20px 26px; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line-light), 0 20px 40px -28px rgba(15, 42, 30, .4); }
+  .score .g { width: 48px; height: 48px; }
+  .val { font-family: var(--font-display); font-weight: 700; font-size: 2.5rem; line-height: 1; letter-spacing: -0.03em; }
+  .val span { font-size: 1.125rem; color: var(--ink-soft); font-weight: 500; }
+  .src { font-size: .8125rem; color: var(--ink-soft); margin-top: 4px; }
+  .grid { list-style: none; columns: 4 280px; column-gap: 18px; }
+  .card { break-inside: avoid; margin-bottom: 18px; padding: 22px; border-radius: var(--radius); background: #fff; box-shadow: 0 0 0 1px var(--line-light); display: grid; gap: 12px; }
+  .top { display: flex; align-items: center; gap: 12px; }
+  .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .875rem; flex: none; }
+  .who { flex: 1; min-width: 0; }
+  .name { font-weight: 650; }
+  .meta { font-size: .8125rem; color: var(--ink-soft); }
+  .g-sm { width: 20px; height: 20px; flex: none; }
+  .text { font-size: .9375rem; line-height: 1.55; }
+  .svc { font-size: .75rem; font-weight: 600; color: var(--feuille); text-transform: uppercase; letter-spacing: .06em; }
+</style>

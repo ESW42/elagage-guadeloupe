@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { brand } from '../data/site';
+---
+<Base title="Politique de confidentialité" description="Comment nous utilisons les données envoyées via le formulaire de devis." noindex headerTone="over-light">
+  <article class="legal container">
+    <h1 class="h2">Politique de confidentialité</h1>
+    <h2>Données collectées</h2>
+    <p>Quand vous demandez un devis, nous recevons les informations que vous saisissez : nom, téléphone, e-mail (facultatif), commune, description des travaux et photos éventuelles.</p>
+    <h2>Utilisation</h2>
+    <p>Ces données servent uniquement à vous recontacter et à établir votre devis. Elles ne sont ni revendues, ni utilisées pour de la prospection.</p>
+    <h2>Transmission et conservation</h2>
+    <p>Les demandes sont transmises à notre équipe via une messagerie sécurisée (Telegram). Elles sont conservées le temps nécessaire au traitement de votre demande et au suivi commercial, puis supprimées au plus tard 3 ans après le dernier contact.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander l'accès, la rectification ou la suppression de vos données à tout moment en nous contactant au {brand.phoneIntl}{brand.email && <> ou à {brand.email}</>}. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+    <h2>Cookies</h2>
+    <p>Ce site n'utilise pas de cookies publicitaires ni de traceurs tiers.</p>
+  </article>
+</Base>
+<style>
+  .legal { padding-top: calc(var(--header-h) + 64px); padding-bottom: 120px; max-width: 820px; }
+  h2 { font-size: 1.5rem; margin-top: 40px; margin-bottom: 10px; }
+  p { color: var(--ink-soft); }
+</style>
